@@ -1,7 +1,7 @@
 from django.apps import AppConfig
 
 
-class AnaliticsConfig(AppConfig):
+class AnalyticsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'analitics'
+    name = 'analytics'
     verbose_name = 'Аналитика'

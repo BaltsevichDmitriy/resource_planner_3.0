@@ -1,0 +1,26 @@
+from django.urls import path
+from analytics import views
+
+app_name = 'analytics'
+
+urlpatterns = [
+    path('', views.AnalyticsTreeView.as_view(), name='analytics-tree'),
+    
+    # URL для дерева - имена должны быть: facility-ul, facility-li и т.д.
+    path('facility/<int:pk>/ul/', views.FacilityUlView.as_view(), name='facility-ul'),
+    path('facility/<int:pk>/li/', views.FacilityLiView.as_view(), name='facility-li'),
+    path('connection/<int:pk>/ul/', views.ConnectionUlView.as_view(), name='connection-ul'),
+    path('connection/<int:pk>/li/', views.ConnectionLiView.as_view(), name='connection-li'),
+    path('hardware/<int:pk>/ul/', views.HardwareUlView.as_view(), name='hardware-ul'),
+    path('hardware/<int:pk>/li/', views.HardwareLiView.as_view(), name='hardware-li'),
+    path('cabinet/<int:pk>/ul/', views.CabinetUlView.as_view(), name='cabinet-ul'),
+    path('cabinet/<int:pk>/li/', views.CabinetLiView.as_view(), name='cabinet-li'),
+    path('part/<int:pk>/ul/', views.PartUlView.as_view(), name='part-ul'),
+    path('part/<int:pk>/li/', views.PartLiView.as_view(), name='part-li'),
+    
+    # Эндпоинты для работы с выбранными элементами
+    path('selection/add/', views.add_to_selection, name='add-to-selection'),
+    path('selection/remove/', views.remove_from_selection, name='remove-from-selection'),
+    path('selection/clear/', views.clear_selection, name='clear-selection'),
+    path('selection/analyze/', views.analyze_selection, name='analyze-selection'),
+]

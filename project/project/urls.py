@@ -29,6 +29,7 @@ urlpatterns = [
     path('hardware/', include('hardware.urls', namespace='hardware')),
     path('staff/', include('staff.urls', namespace='staff')),
     path('docs/', include('docs.urls', namespace='docs')),
+    path('analytics/', include('analytics.urls', namespace='analytics'))
 ]
 
 

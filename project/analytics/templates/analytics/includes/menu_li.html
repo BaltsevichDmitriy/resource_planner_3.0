@@ -1,0 +1,37 @@
+{% load static %}
+{% load model_name %}
+{% with model_name=object|model_name|lower %}
+<li>
+    <input class="tree-menu__item" type="checkbox"
+        id="menu-item-{{ model_name }}-{{ object.pk }}"
+        hx-get="{% url 'analytics:'|add:model_name|add:'-ul' object.pk %}"
+        hx-target="closest li"
+        hx-swap="outerHTML"
+        hx-params="none"
+    >
+    <label class="tree-menu__label"
+        for="menu-item-{{ model_name }}-{{ object.pk }}"
+        {% if object.children.count < 1 %}style="visibility: hidden;"{% endif %}
+    ></label>
+    
+    <!-- ЧЕКБОКС -->
+    <input class="tree-checkbox" type="checkbox"
+        data-type="{{ model_name }}"
+        data-id="{{ object.pk }}"
+        id="checkbox-{{ model_name }}-{{ object.pk }}"
+        onchange="handleCheckboxChange(this, '{{ model_name }}', '{{ object.pk }}')"
+    >
+    
+    <input class="tree-menu__link" type="radio" name="active" id="tree-menu-link-{{ model_name }}-{{ object.pk }}">
+    <a class="link-dark link-offset-2 link-offset-3-hover link-underline link-underline-opacity-0 link-underline-opacity-75-hover"
+        role="button"
+        id="menu-link-{{ model_name }}-{{ object.pk }}"
+        hx-get="{{ object.get_absolute_url }}"
+        hx-target="#content"
+    >
+        <label for="tree-menu-link-{{ model_name }}-{{ object.pk }}">
+            {% if object.abbreviation %}{{ object.abbreviation }}{% else %}{{ object.name }}{% endif %}
+        </label>
+    </a>
+</li>
+{% endwith %}

@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Аналитика дефектов{% endblock %}
+
+{% block content %}
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item active">Аналитика дефектов</li>
+    </ol>
+</nav>
+
+<div class="row mb-5">
+    <h1>Аналитика дефектов оборудования</h1>
+    <p class="text-muted">Выберите элементы для сравнения статистики дефектов</p>
+</div>
+
+<div class="row">
+    <div class="col-auto p-0">
+        <div class="collapse show collapse-horizontal" id="tree-menu">
+            <ul class="tree-menu p-0" style="width: 400px;">
+                {% for object in object_list %}
+                    {% include 'analytics/includes/menu_li.html' %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-auto border-end">
+        <input class="tree-menu__switch" type="checkbox" id="tree-menu-switch" data-bs-toggle="collapse"
+            data-bs-target="#tree-menu" aria-expanded="false" aria-controls="#tree-menu">
+        <label class="tree-menu__label" for="tree-menu-switch"></label>
+    </div>
+    <div class="col">
+        <div id="content">
+            <div class="row justify-content-center">
+                <div class="w-50 p-3">
+                    <p class="text-body-secondary text-center">
+                        Для просмотра оборудования воспользуйтесь меню слева
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Панель выбранных элементов -->
+<div class="selected-items-panel" id="selectedItemsPanel">
+    <div class="selected-items-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Выбранные элементы</h5>
+            <button class="btn btn-sm btn-outline-danger" id="clearAllBtn">Очистить</button>
+        </div>
+        <small class="text-muted" id="selectedCount">0 элементов</small>
+    </div>
+    <div class="selected-items-list" id="selectedItemsList">
+        <div class="text-muted text-center mt-3">Нет выбранных элементов</div>
+    </div>
+    <div class="selected-items-footer">
+        <button class="btn btn-primary w-100" id="analyzeBtn">Анализировать дефекты</button>
+    </div>
+</div>
+
+<style>
+.selected-items-panel {
+    position: fixed;
+    right: 0;
+    top: 56px;
+    width: 300px;
+    height: calc(100vh - 56px);
+    background: white;
+    border-left: 1px solid #dee2e6;
+    box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+}
+
+.selected-items-header {
+    padding: 15px;
+    border-bottom: 1px solid #dee2e6;
+    background: #f8f9fa;
+}
+
+.selected-items-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.selected-item {
+    background: #e9ecef;
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    position: relative;
+    padding-right: 30px;
+}
+
+.selected-item-remove {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #dc3545;
+}
+
+.selected-item-remove:hover {
+    color: #bb2d3b;
+}
+
+.selected-items-footer {
+    padding: 15px;
+    border-top: 1px solid #dee2e6;
+    background: #f8f9fa;
+}
+
+.tree-checkbox {
+    margin-right: 5px;
+    vertical-align: middle;
+}
+</style>
+
+<div class="modal fade" id="analysisModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Результаты анализа дефектов</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="analysisResults"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateSelectedItemsUI(selectedItems) {
+    const container = document.getElementById('selectedItemsList');
+    const count = selectedItems.length;
+    document.getElementById('selectedCount').innerHTML = `${count} элемент${getDeclension(count)}`;
+    
+    if (count === 0) {
+        container.innerHTML = '<div class="text-muted text-center mt-3">Нет выбранных элементов</div>';
+        return;
+    }
+    
+    let html = '';
+    selectedItems.forEach(key => {
+        const [type, id] = key.split('_');
+        const typeNames = {'facility': 'Объект', 'connection': 'Присоединение', 'hardware': 'Оборудование', 'cabinet': 'Шкаф', 'part': 'Деталь'};
+        html += `
+            <div class="selected-item" data-key="${key}">
+                <span class="selected-item-name">${typeNames[type] || type} #${id}</span>
+                <span class="selected-item-remove" data-type="${type}" data-id="${id}">×</span>
+            </div>
+        `;
+    });
+    container.innerHTML = html;
+    
+    container.querySelectorAll('.selected-item-remove').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const type = btn.dataset.type;
+            const id = btn.dataset.id;
+            removeFromSelection(type, id);
+        });
+    });
+}
+
+function getDeclension(count) {
+    if (count % 10 === 1 && count % 100 !== 11) return '';
+    if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) return 'а';
+    return 'ов';
+}
+
+function handleCheckboxChange(checkbox, type, id) {
+    if (checkbox.checked) {
+        fetch('{% url "analytics:add-to-selection" %}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+            body: JSON.stringify({ item_type: type, item_id: id })
+        })
+        .then(response => response.json())
+        .then(data => { if (data.success) updateSelectedItemsUI(data.selected_items); });
+    } else {
+        fetch('{% url "analytics:remove-from-selection" %}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+            body: JSON.stringify({ item_type: type, item_id: id })
+        })
+        .then(response => response.json())
+        .then(data => { if (data.success) updateSelectedItemsUI(data.selected_items); });
+    }
+}
+
+function removeFromSelection(type, id) {
+    const checkbox = document.querySelector(`.tree-checkbox[data-type="${type}"][data-id="${id}"]`);
+    if (checkbox) checkbox.checked = false;
+    fetch('{% url "analytics:remove-from-selection" %}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+        body: JSON.stringify({ item_type: type, item_id: id })
+    })
+    .then(response => response.json())
+    .then(data => { if (data.success) updateSelectedItemsUI(data.selected_items); });
+}
+
+function clearAllSelection() {
+    fetch('{% url "analytics:clear-selection" %}', {
+        method: 'POST',
+        headers: {'X-CSRFToken': getCookie('csrftoken')}
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateSelectedItemsUI([]);
+            document.querySelectorAll('.tree-checkbox').forEach(cb => cb.checked = false);
+        }
+    });
+}
+
+function analyzeSelection() {
+    fetch('{% url "analytics:analyze-selection" %}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) { alert(data.error); return; }
+            let html = `<div class="alert alert-info"><strong>Итого:</strong> ${data.total_items} элементов, ${data.total_defects} дефектов</div>
+                        <table class="table table-sm"><thead><tr><th>Элемент</th><th>Тип</th><th>Отказы</th></tr></thead><tbody>`;
+            data.items.forEach(item => {
+                html += `<tr><td>${item.name}</td><td>${item.type_display}</td><td><span class="badge ${item.defect_count > 0 ? 'bg-danger' : 'bg-secondary'}">${item.defect_count}</span></td></tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById('analysisResults').innerHTML = html;
+            new bootstrap.Modal(document.getElementById('analysisModal')).show();
+        });
+}
+
+function getCookie(name) {
+    let value = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                value = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return value;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('clearAllBtn').addEventListener('click', clearAllSelection);
+    document.getElementById('analyzeBtn').addEventListener('click', analyzeSelection);
+});
+</script>
+{% endblock %}

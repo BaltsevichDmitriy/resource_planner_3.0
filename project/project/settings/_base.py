@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'staff.apps.StaffConfig',
     'warehouse.apps.WarehouseConfig',
     'hardware.apps.HardwareConfig',
-    'analitics.apps.analitics', # аналитика
+    'analytics.apps.AnalyticsConfig', # аналитика
     'defects.apps.DefectsConfig',
     'docs.apps.DocsConfig',
     'qr_code',
