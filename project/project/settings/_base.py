@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'staff.apps.StaffConfig',
     'warehouse.apps.WarehouseConfig',
     'hardware.apps.HardwareConfig',
+    'analitics.apps.analitics', # аналитика
     'defects.apps.DefectsConfig',
     'docs.apps.DocsConfig',
     'qr_code',
@@ -159,5 +160,5 @@ EMAIL_USE_SSL = False
 
 CONSTANCE_BACKEND = 'constance.backends.database.DatabaseBackend'
 CONSTANCE_CONFIG = {
-    'SITE_NAME': ('Филиал', _('Наименование сайта')),
+    'SITE_NAME': ('Branch', _('Site name')),
 }
