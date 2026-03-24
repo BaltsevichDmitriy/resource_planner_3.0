@@ -67,6 +67,28 @@ class ComparisonSet(models.Model):
                     'defect_count': defect_count
                 })
         return items_data
+    
+    def get_items_with_stats(self):
+        """Получить элементы набора с их статистикой дефектов"""
+        from analytics.helpers import get_defect_count, get_item_full_name
+        
+        items_data = []
+        for item in self.items.all():
+            obj = item.get_item()
+            if obj:
+                defect_count = get_defect_count(item.item_type, item.item_id)
+                name = get_item_full_name(item.item_type, item.item_id)
+                
+                items_data.append({
+                    'type': item.item_type,
+                    'type_display': item.get_item_type_display(),
+                    'id': item.item_id,
+                    'name': name,
+                    'defect_count': defect_count
+                })
+        
+        items_data.sort(key=lambda x: x['defect_count'], reverse=True)
+        return items_data
 
 
 class ComparisonItem(models.Model):

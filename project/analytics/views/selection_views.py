@@ -1,0 +1,142 @@
+# Вьюхи для работы с сессией
+import json
+from django.http import JsonResponse
+from django.contrib.auth.decorators import login_required
+
+from hardware.models import Facility, Connection, Hardware, Cabinet, Part
+from defects.models import Defect
+from analytics.helpers import get_defect_count, get_item_full_name
+from analytics.constants import TYPE_DISPLAY
+
+
+@login_required
+def add_to_selection(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        item_type = data.get('item_type')
+        item_id = data.get('item_id')
+        
+        selected_items = request.session.get('selected_items', [])
+        item_key = f"{item_type}_{item_id}"
+        
+        if item_key not in selected_items:
+            selected_items.append(item_key)
+        
+        request.session['selected_items'] = selected_items
+        
+        return JsonResponse({
+            'success': True,
+            'selected_items': selected_items,
+            'count': len(selected_items)
+        })
+    
+    return JsonResponse({'success': False}, status=400)
+
+
+@login_required
+def remove_from_selection(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        item_type = data.get('item_type')
+        item_id = data.get('item_id')
+        
+        selected_items = request.session.get('selected_items', [])
+        item_key = f"{item_type}_{item_id}"
+        
+        if item_key in selected_items:
+            selected_items.remove(item_key)
+        
+        request.session['selected_items'] = selected_items
+        
+        return JsonResponse({
+            'success': True,
+            'selected_items': selected_items,
+            'count': len(selected_items)
+        })
+    
+    return JsonResponse({'success': False}, status=400)
+
+
+@login_required
+def clear_selection(request):
+    if request.method == 'POST':
+        request.session['selected_items'] = []
+        return JsonResponse({
+            'success': True,
+            'selected_items': [],
+            'count': 0
+        })
+    
+    return JsonResponse({'success': False}, status=400)
+
+
+@login_required
+def analyze_selection(request):
+    selected_items = request.session.get('selected_items', [])
+    
+    if not selected_items:
+        return JsonResponse({'error': 'Нет выбранных элементов'}, status=400)
+    
+    items_data = []
+    total_defects = 0
+    
+    for item_key in selected_items:
+        item_type, item_id = item_key.split('_')
+        item_id = int(item_id)
+        
+        try:
+            if item_type == 'facility':
+                obj = Facility.objects.get(pk=item_id)
+                name = obj.abbreviation
+            elif item_type == 'connection':
+                obj = Connection.objects.get(pk=item_id)
+                name = f"{obj.facility.abbreviation} {obj.abbreviation}"
+            elif item_type == 'hardware':
+                obj = Hardware.objects.get(pk=item_id)
+                name = obj.name
+            elif item_type == 'cabinet':
+                obj = Cabinet.objects.get(pk=item_id)
+                name = obj.abbreviation
+            elif item_type == 'part':
+                obj = Part.objects.get(pk=item_id)
+                name = f"{obj.name}"
+            else:
+                continue
+            
+            defect_count = get_defect_count(item_type, item_id)
+            total_defects += defect_count
+            
+            items_data.append({
+                'type': item_type,
+                'type_display': TYPE_DISPLAY.get(item_type, item_type),
+                'id': item_id,
+                'name': name,
+                'defect_count': defect_count
+            })
+        except Exception:
+            continue
+    
+    items_data.sort(key=lambda x: x['defect_count'], reverse=True)
+    
+    return JsonResponse({
+        'success': True,
+        'items': items_data,
+        'total_items': len(items_data),
+        'total_defects': total_defects
+    })
+
+
+@login_required
+def get_item_name(request):
+    """Получение полного иерархического названия элемента"""
+    item_type = request.GET.get('type')
+    item_id = request.GET.get('id')
+    
+    if not item_type or not item_id:
+        return JsonResponse({'error': 'Не указаны параметры'}, status=400)
+    
+    try:
+        name = get_item_full_name(item_type, int(item_id))
+        return JsonResponse({'name': name})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=404)
