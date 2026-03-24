@@ -3,11 +3,14 @@ from django.views.generic import TemplateView, DetailView
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.template.loader import render_to_string
 import json
 
 from hardware.models import Facility, Connection, Hardware, Cabinet, Part
 from defects.models import Defect
 from analytics.models import ComparisonSet, ComparisonItem
+from analytics.forms import ComparisonSetSaveForm
+
 
 class AnalyticsTreeView(LoginRequiredMixin, TemplateView):
     template_name = 'analytics/analytics_tree.html'
@@ -330,40 +333,190 @@ def get_item_name(request):
 
 
 @login_required
+def get_save_form_modal(request):
+    """Возвращает форму сохранения набора для модального окна"""
+    selected_items = request.session.get('selected_items', [])
+    
+    if not selected_items:
+        return JsonResponse({'error': 'Нет выбранных элементов'}, status=400)
+    
+    # Получаем данные по выбранным элементам с количеством дефектов
+    items_data = []
+    total_defects = 0
+    
+    for item_key in selected_items:
+        item_type, item_id = item_key.split('_')
+        item_id = int(item_id)
+        
+        try:
+            if item_type == 'facility':
+                obj = Facility.objects.get(pk=item_id)
+                name = obj.abbreviation
+                defect_count = Defect.objects.filter(
+                    part__cabinet__hardware__connection__facility=obj
+                ).count()
+            elif item_type == 'connection':
+                obj = Connection.objects.select_related('facility').get(pk=item_id)
+                name = f"{obj.facility.abbreviation}.{obj.abbreviation}"
+                defect_count = Defect.objects.filter(
+                    part__cabinet__hardware__connection=obj
+                ).count()
+            elif item_type == 'hardware':
+                obj = Hardware.objects.select_related('connection__facility').get(pk=item_id)
+                parts = []
+                if obj.connection:
+                    if obj.connection.facility:
+                        parts.append(obj.connection.facility.abbreviation)
+                    parts.append(obj.connection.abbreviation)
+                parts.append(obj.abbreviation or obj.name)
+                name = ".".join(parts)
+                defect_count = Defect.objects.filter(
+                    part__cabinet__hardware=obj
+                ).count()
+            elif item_type == 'cabinet':
+                obj = Cabinet.objects.select_related(
+                    'hardware__connection__facility'
+                ).get(pk=item_id)
+                parts = []
+                if obj.hardware:
+                    if obj.hardware.connection:
+                        if obj.hardware.connection.facility:
+                            parts.append(obj.hardware.connection.facility.abbreviation)
+                        parts.append(obj.hardware.connection.abbreviation)
+                    parts.append(obj.hardware.abbreviation or obj.hardware.name)
+                parts.append(obj.abbreviation)
+                name = ".".join(parts)
+                defect_count = Defect.objects.filter(
+                    part__cabinet=obj
+                ).count()
+            elif item_type == 'part':
+                obj = Part.objects.select_related(
+                    'cabinet__hardware__connection__facility',
+                    'component'
+                ).get(pk=item_id)
+                parts = []
+                if obj.cabinet:
+                    if obj.cabinet.hardware:
+                        if obj.cabinet.hardware.connection:
+                            if obj.cabinet.hardware.connection.facility:
+                                parts.append(obj.cabinet.hardware.connection.facility.abbreviation)
+                            parts.append(obj.cabinet.hardware.connection.abbreviation)
+                        parts.append(obj.cabinet.hardware.abbreviation or obj.cabinet.hardware.name)
+                    parts.append(obj.cabinet.abbreviation)
+                parts.append(obj.name)
+                name = ".".join(parts)
+                defect_count = Defect.objects.filter(
+                    part=obj
+                ).count()
+            else:
+                continue
+            
+            total_defects += defect_count
+            
+            items_data.append({
+                'type': item_type,
+                'type_display': {
+                    'facility': 'Объект',
+                    'connection': 'Присоединение',
+                    'hardware': 'Оборудование',
+                    'cabinet': 'Шкаф',
+                    'part': 'Деталь'
+                }.get(item_type, item_type),
+                'id': item_id,
+                'name': name,
+                'defect_count': defect_count
+            })
+        except Exception as e:
+            continue
+    
+    items_data.sort(key=lambda x: x['defect_count'], reverse=True)
+    
+    # Создаем форму
+    form = ComparisonSetSaveForm(user=request.user)
+    
+    # Рендерим HTML
+    html = render_to_string('analytics/includes/save_set_modal.html', {
+        'form': form,
+        'items': items_data,
+        'total_defects': total_defects,
+        'total_items': len(items_data),
+        'user': request.user
+    }, request=request)
+    
+    return JsonResponse({
+        'success': True,
+        'html': html
+    })
+
+
+@login_required
 def save_comparison_set(request):
     """Сохранение текущего набора выбранных элементов"""
     if request.method == 'POST':
-        data = json.loads(request.body)
-        set_name = data.get('name')
+        form = ComparisonSetSaveForm(request.POST, user=request.user)
         selected_items = request.session.get('selected_items', [])
-        
-        if not set_name:
-            return JsonResponse({'error': 'Введите название набора'}, status=400)
         
         if not selected_items:
             return JsonResponse({'error': 'Нет выбранных элементов'}, status=400)
         
-        # Создаем набор
-        comparison_set = ComparisonSet.objects.create(
-            name=set_name,
-            user=request.user
-        )
-        
-        # Сохраняем элементы
-        for item_key in selected_items:
-            item_type, item_id = item_key.split('_')
-            ComparisonItem.objects.create(
-                comparison_set=comparison_set,
-                item_type=item_type,
-                item_id=int(item_id)
+        if form.is_valid():
+            comparison_set = ComparisonSet.objects.create(
+                name=form.cleaned_data['name'],
+                user=request.user,
+                is_public=form.cleaned_data['is_public']
             )
-        
-        return JsonResponse({
-            'success': True,
-            'set_id': comparison_set.pk,
-            'set_name': comparison_set.name,
-            'created_at': comparison_set.created_at.strftime('%d.%m.%Y %H:%M')
-        })
+            
+            total_defects = 0
+            for item_key in selected_items:
+                item_type, item_id = item_key.split('_')
+                item_id = int(item_id)
+                
+                # Считаем дефекты для статистики
+                if item_type == 'facility':
+                    defect_count = Defect.objects.filter(
+                        part__cabinet__hardware__connection__facility_id=item_id
+                    ).count()
+                elif item_type == 'connection':
+                    defect_count = Defect.objects.filter(
+                        part__cabinet__hardware__connection_id=item_id
+                    ).count()
+                elif item_type == 'hardware':
+                    defect_count = Defect.objects.filter(
+                        part__cabinet__hardware_id=item_id
+                    ).count()
+                elif item_type == 'cabinet':
+                    defect_count = Defect.objects.filter(
+                        part__cabinet_id=item_id
+                    ).count()
+                elif item_type == 'part':
+                    defect_count = Defect.objects.filter(
+                        part_id=item_id
+                    ).count()
+                else:
+                    defect_count = 0
+                
+                total_defects += defect_count
+                
+                ComparisonItem.objects.create(
+                    comparison_set=comparison_set,
+                    item_type=item_type,
+                    item_id=item_id
+                )
+            
+            return JsonResponse({
+                'success': True,
+                'set_id': comparison_set.pk,
+                'set_name': comparison_set.name,
+                'is_public': comparison_set.is_public,
+                'created_at': comparison_set.created_at.strftime('%d.%m.%Y %H:%M'),
+                'items_count': len(selected_items),
+                'total_defects': total_defects
+            })
+        else:
+            errors = {}
+            for field, error_list in form.errors.items():
+                errors[field] = [str(e) for e in error_list]
+            return JsonResponse({'error': errors}, status=400)
     
     return JsonResponse({'error': 'Метод не разрешен'}, status=405)
 

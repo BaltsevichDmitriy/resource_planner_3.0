@@ -25,8 +25,9 @@ urlpatterns = [
     path('selection/analyze/', views.analyze_selection, name='analyze-selection'),
 
     path('selection/item-name/', views.get_item_name, name='item-name'),
-    path('selection/save-set/', views.save_comparison_set, name='save-set'),
     path('selection/load-set/<int:pk>/', views.load_comparison_set, name='load-set'),
     path('selection/delete-set/<int:pk>/', views.delete_comparison_set, name='delete-set'),
     path('selection/sets-list/', views.comparison_sets_list, name='sets-list'),
+    path('selection/save-form/', views.get_save_form_modal, name='save-form'),
+    path('selection/save-set/', views.save_comparison_set, name='save-set'),
 ]

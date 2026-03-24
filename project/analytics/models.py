@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from hardware.models import Facility, Connection, Hardware, Cabinet, Part
+from defects.models import Defect
 
 
 class ComparisonSet(models.Model):
@@ -12,7 +13,13 @@ class ComparisonSet(models.Model):
         related_name='comparison_sets',
         verbose_name='Пользователь'
     )
+    is_public = models.BooleanField(
+        default=False,
+        verbose_name='Общий доступ',
+        help_text='Если включено, набор доступен всем пользователям'
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата обновления')
     
     class Meta:
         ordering = ['-created_at']
@@ -21,6 +28,45 @@ class ComparisonSet(models.Model):
     
     def __str__(self):
         return self.name
+    
+    def get_items_with_stats(self):
+        """Получить элементы набора с их статистикой дефектов"""
+        items_data = []
+        for item in self.items.all():
+            obj = item.get_item()
+            if obj:
+                # Считаем количество дефектов
+                if item.item_type == 'facility':
+                    defect_count = Defect.objects.filter(
+                        part__cabinet__hardware__connection__facility=obj
+                    ).count()
+                elif item.item_type == 'connection':
+                    defect_count = Defect.objects.filter(
+                        part__cabinet__hardware__connection=obj
+                    ).count()
+                elif item.item_type == 'hardware':
+                    defect_count = Defect.objects.filter(
+                        part__cabinet__hardware=obj
+                    ).count()
+                elif item.item_type == 'cabinet':
+                    defect_count = Defect.objects.filter(
+                        part__cabinet=obj
+                    ).count()
+                elif item.item_type == 'part':
+                    defect_count = Defect.objects.filter(
+                        part=obj
+                    ).count()
+                else:
+                    defect_count = 0
+                
+                items_data.append({
+                    'type': item.item_type,
+                    'type_display': item.get_item_type_display(),
+                    'id': item.item_id,
+                    'name': str(obj),
+                    'defect_count': defect_count
+                })
+        return items_data
 
 
 class ComparisonItem(models.Model):

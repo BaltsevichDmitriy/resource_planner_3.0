@@ -1,28 +1,24 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Аналитика дефектов{% endblock %}
+{% block title %}Выбор оборудования{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'analytics/css/analytics.css' %}" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
 <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
-        <li class="breadcrumb-item active">Аналитика дефектов</li>
+        <li class="breadcrumb-item active">Выбор оборудования для аналитики</li>
     </ol>
 </nav>
 
 <div class="row mb-5">
     <div class="col">
-        <h1>Аналитика дефектов оборудования</h1>
+        <h1>Выбор оборудования для аналитики</h1>
         <p class="text-muted">Выберите элементы для сравнения статистики дефектов</p>
-    </div>
-    <div class="col-auto">
-        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#saveSetModal">
-            💾 Сохранить набор
-        </button>
-        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#loadSetModal">
-            📂 Загрузить набор
-        </button>
     </div>
 </div>
 
@@ -55,7 +51,7 @@
 </div>
 
 <!-- Панель выбранных элементов -->
-<div class="selected-items-panel" id="selectedItemsPanel">
+<div class="selected-items-panel">
     <div class="selected-items-header">
         <div class="d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Выбранные элементы</h5>
@@ -68,29 +64,25 @@
     </div>
     <div class="selected-items-footer">
         <button class="btn btn-primary w-100 mb-2" id="analyzeBtn">Анализировать дефекты</button>
-        <button class="btn btn-outline-secondary w-100" id="saveCurrentSetBtn" data-bs-toggle="modal" data-bs-target="#saveSetModal">
-            💾 Сохранить текущий набор
+        <button class="btn btn-outline-secondary w-100" id="saveSetBtn">
+            💾 Сохранить текущий набор  
         </button>
     </div>
 </div>
 
 <!-- Модальное окно сохранения набора -->
-<div class="modal fade" id="saveSetModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
+<div class="modal fade" id="saveSetModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="saveSetModalContent">
             <div class="modal-header">
-                <h5 class="modal-title">Сохранить набор</h5>
+                <h5 class="modal-title">💾 Сохранить набор элементов</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <input type="text" class="form-control" id="setName" placeholder="Введите название набора">
-                <div class="mt-2 text-muted small">
-                    Будет сохранено {{ selected_items|length }} элементов
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                <button type="button" class="btn btn-primary" id="confirmSaveSet">Сохранить</button>
+                <p class="mt-3 text-muted">Загрузка формы...</p>
             </div>
         </div>
     </div>
@@ -128,419 +120,8 @@
     </div>
 </div>
 
-<style>
-.selected-items-panel {
-    position: fixed;
-    right: 0;
-    top: 56px;
-    width: 320px;
-    height: calc(100vh - 56px);
-    background: white;
-    border-left: 1px solid #dee2e6;
-    box-shadow: -2px 0 5px rgba(0,0,0,0.1);
-    display: flex;
-    flex-direction: column;
-    z-index: 1000;
-}
-
-.selected-items-header {
-    padding: 12px;
-    border-bottom: 1px solid #dee2e6;
-    background: #f8f9fa;
-}
-
-.selected-items-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 10px;
-}
-
-.selected-item {
-    background: #e9ecef;
-    border-radius: 4px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    font-size: 0.85rem;
-    position: relative;
-    padding-right: 30px;
-    cursor: pointer;
-}
-
-.selected-item:hover {
-    background: #dee2e6;
-}
-
-.selected-item-name {
-    font-weight: 500;
-}
-
-.selected-item-remove {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    color: #dc3545;
-    font-weight: bold;
-}
-
-.selected-item-remove:hover {
-    color: #bb2d3b;
-}
-
-.selected-items-footer {
-    padding: 12px;
-    border-top: 1px solid #dee2e6;
-    background: #f8f9fa;
-}
-
-.tree-checkbox {
-    margin-right: 5px;
-    vertical-align: middle;
-    cursor: pointer;
-}
-
-.saved-set-item {
-    padding: 10px;
-    border-bottom: 1px solid #dee2e6;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.saved-set-item:hover {
-    background: #f8f9fa;
-}
-
-.saved-set-name {
-    font-weight: 500;
-}
-
-.saved-set-meta {
-    font-size: 0.75rem;
-    color: #6c757d;
-}
-
-.saved-set-delete {
-    float: right;
-    color: #dc3545;
-    cursor: pointer;
-    padding: 0 5px;
-}
-
-.selected-item-name {
-    font-weight: 500;
-    font-size: 0.8rem;
-    word-break: break-word;
-    white-space: normal;
-    line-height: 1.3;
-    padding-right: 20px;
-}
-
-.selected-item {
-    background: #e9ecef;
-    border-radius: 4px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    position: relative;
-    cursor: pointer;
-}
-
-.selected-item:hover {
-    background: #dee2e6;
-}
-
-.selected-item-remove {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    color: #dc3545;
-    font-weight: bold;
-    font-size: 1rem;
-}
-
-.selected-item-remove:hover {
-    color: #bb2d3b;
-}
-</style>
-
 <script>
-let selectedItems = [];
-let selectedItemsNames = {};
-
-function updateSelectedItemsUI() {
-    const container = document.getElementById('selectedItemsList');
-    const count = selectedItems.length;
-    document.getElementById('selectedCount').innerHTML = `${count} элемент${getDeclension(count)}`;
-    
-    if (count === 0) {
-        container.innerHTML = '<div class="text-muted text-center mt-3">Нет выбранных элементов</div>';
-        return;
-    }
-    
-    let html = '';
-    selectedItems.forEach(key => {
-        const [type, id] = key.split('_');
-        const name = selectedItemsNames[key] || `${type} ${id}`;
-        // Обрезаем слишком длинные названия для компактности
-        const displayName = name.length > 50 ? name.substring(0, 47) + '...' : name;
-        html += `
-            <div class="selected-item" data-key="${key}" title="${escapeHtml(name)}">
-                <div class="selected-item-name">${escapeHtml(displayName)}</div>
-                <span class="selected-item-remove" data-type="${type}" data-id="${id}">×</span>
-            </div>
-        `;
-    });
-    container.innerHTML = html;
-    
-    container.querySelectorAll('.selected-item-remove').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const type = btn.dataset.type;
-            const id = btn.dataset.id;
-            removeFromSelection(type, id);
-        });
-    });
-}
-
-function loadSelectedItemsNames() {
-    selectedItems.forEach(key => {
-        const [type, id] = key.split('_');
-        if (!selectedItemsNames[key]) {
-            fetch(`/analytics/selection/item-name/?type=${type}&id=${id}`)
-                .then(response => response.json())
-                .then(data => {
-                    selectedItemsNames[key] = data.name;
-                    updateSelectedItemsUI();
-                });
-        }
-    });
-}
-
-function getDeclension(count) {
-    if (count % 10 === 1 && count % 100 !== 11) return '';
-    if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) return 'а';
-    return 'ов';
-}
-
-function handleCheckboxChange(checkbox, type, id) {
-    const key = `${type}_${id}`;
-    if (checkbox.checked) {
-        if (!selectedItems.includes(key)) {
-            selectedItems.push(key);
-            fetch(`/analytics/selection/item-name/?type=${type}&id=${id}`)
-                .then(response => response.json())
-                .then(data => {
-                    selectedItemsNames[key] = data.name;
-                    updateSelectedItemsUI();
-                });
-            // Сохраняем в сессию
-            fetch('/analytics/selection/add/', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
-                body: JSON.stringify({ item_type: type, item_id: id })
-            });
-        }
-    } else {
-        const index = selectedItems.indexOf(key);
-        if (index > -1) {
-            selectedItems.splice(index, 1);
-            delete selectedItemsNames[key];
-            updateSelectedItemsUI();
-            fetch('/analytics/selection/remove/', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
-                body: JSON.stringify({ item_type: type, item_id: id })
-            });
-        }
-    }
-}
-
-function removeFromSelection(type, id) {
-    const key = `${type}_${id}`;
-    const index = selectedItems.indexOf(key);
-    if (index > -1) {
-        selectedItems.splice(index, 1);
-        delete selectedItemsNames[key];
-        updateSelectedItemsUI();
-        
-        const checkbox = document.querySelector(`.tree-checkbox[data-type="${type}"][data-id="${id}"]`);
-        if (checkbox) checkbox.checked = false;
-        
-        fetch('/analytics/selection/remove/', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
-            body: JSON.stringify({ item_type: type, item_id: id })
-        });
-    }
-}
-
-function clearAllSelection() {
-    selectedItems = [];
-    selectedItemsNames = {};
-    updateSelectedItemsUI();
-    document.querySelectorAll('.tree-checkbox').forEach(cb => cb.checked = false);
-    
-    fetch('/analytics/selection/clear/', {
-        method: 'POST',
-        headers: {'X-CSRFToken': getCookie('csrftoken')}
-    });
-}
-
-function analyzeSelection() {
-    if (selectedItems.length === 0) {
-        alert('Нет выбранных элементов');
-        return;
-    }
-    
-    fetch('/analytics/selection/analyze/')
-        .then(response => response.json())
-        .then(data => {
-            if (data.error) {
-                alert(data.error);
-                return;
-            }
-            let html = `<div class="alert alert-info"><strong>Итого:</strong> ${data.total_items} элементов, ${data.total_defects} дефектов</div>
-                        <table class="table table-sm"><thead><tr><th>Элемент</th><th>Тип</th><th>Дефектов</th></tr></thead><tbody>`;
-            data.items.forEach(item => {
-                html += `<tr><td>${escapeHtml(item.name)}</td><td>${item.type_display}</td><td><span class="badge ${item.defect_count > 0 ? 'bg-danger' : 'bg-secondary'}">${item.defect_count}</span></td></tr>`;
-            });
-            html += `</tbody></table>`;
-            document.getElementById('analysisResults').innerHTML = html;
-            new bootstrap.Modal(document.getElementById('analysisModal')).show();
-        });
-}
-
-function saveComparisonSet() {
-    const name = document.getElementById('setName').value.trim();
-    if (!name) {
-        alert('Введите название набора');
-        return;
-    }
-    
-    if (selectedItems.length === 0) {
-        alert('Нет выбранных элементов');
-        return;
-    }
-    
-    fetch('/analytics/selection/save-set/', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
-        body: JSON.stringify({ name: name })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(`Набор "${data.set_name}" сохранен`);
-            document.getElementById('setName').value = '';
-            bootstrap.Modal.getInstance(document.getElementById('saveSetModal')).hide();
-            loadSavedSets();
-        } else {
-            alert(data.error || 'Ошибка сохранения');
-        }
-    });
-}
-
-function loadSavedSets() {
-    fetch('/analytics/selection/sets-list/')
-        .then(response => response.json())
-        .then(data => {
-            const container = document.getElementById('savedSetsList');
-            if (data.sets.length === 0) {
-                container.innerHTML = '<div class="text-muted text-center py-3">Нет сохраненных наборов</div>';
-                return;
-            }
-            
-            let html = '';
-            data.sets.forEach(set => {
-                html += `
-                    <div class="saved-set-item" data-id="${set.id}">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="flex-grow-1" onclick="loadSet(${set.id})">
-                                <div class="saved-set-name">${escapeHtml(set.name)}</div>
-                                <div class="saved-set-meta">${set.created_at}, ${set.items_count} элементов</div>
-                            </div>
-                            <span class="saved-set-delete" onclick="deleteSet(${set.id})">🗑</span>
-                        </div>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        });
-}
-
-function loadSet(setId) {
-    fetch(`/analytics/selection/load-set/${setId}/`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                selectedItems = data.selected_items;
-                selectedItemsNames = {};
-                data.items.forEach(item => {
-                    selectedItemsNames[item.key] = item.name;
-                });
-                updateSelectedItemsUI();
-                
-                // Обновляем чекбоксы
-                document.querySelectorAll('.tree-checkbox').forEach(cb => {
-                    const key = `${cb.dataset.type}_${cb.dataset.id}`;
-                    cb.checked = selectedItems.includes(key);
-                });
-                
-                bootstrap.Modal.getInstance(document.getElementById('loadSetModal')).hide();
-                alert(`Набор загружен: ${data.count} элементов`);
-            }
-        });
-}
-
-function deleteSet(setId) {
-    if (confirm('Удалить сохраненный набор?')) {
-        fetch(`/analytics/selection/delete-set/${setId}/`, {
-            method: 'POST',
-            headers: {'X-CSRFToken': getCookie('csrftoken')}
-        })
-        .then(() => loadSavedSets());
-    }
-}
-
-function escapeHtml(str) {
-    if (!str) return '';
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-}
-
-function getCookie(name) {
-    let value = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                value = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return value;
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('clearAllBtn').addEventListener('click', clearAllSelection);
-    document.getElementById('analyzeBtn').addEventListener('click', analyzeSelection);
-    document.getElementById('confirmSaveSet').addEventListener('click', saveComparisonSet);
-    
-    // Загружаем существующие элементы из сессии
-    const existingItems = {{ selected_items|safe }};
-    if (existingItems && existingItems.length > 0) {
-        selectedItems = existingItems;
-        updateSelectedItemsUI();
-        loadSelectedItemsNames();
-    }
-    
-    // При открытии модального окна загрузки подгружаем списки
-    document.getElementById('loadSetModal').addEventListener('show.bs.modal', loadSavedSets);
-});
+    window.initialSelectedItems = {{ selected_items|safe }};
 </script>
+<script src="{% static 'analytics/js/analytics.js' %}"></script>
 {% endblock %}
