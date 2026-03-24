@@ -1,66 +1,52 @@
 from django.db import models
-from django.conf import settings 
+from django.conf import settings
 from hardware.models import Facility, Connection, Hardware, Cabinet, Part
 
 
 class ComparisonSet(models.Model):
-    """Модель для сохранения наборов сравниваемых элементов"""
-    name = models.CharField(
-        verbose_name='Название набора',
-        max_length=200
-    )
+    """Сохраненный набор выбранных элементов"""
+    name = models.CharField(max_length=200, verbose_name='Название набора')
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='comparison_sets',
         verbose_name='Пользователь'
     )
-    created_at = models.DateTimeField(
-        auto_now_add=True,
-        verbose_name='Дата создания'
-    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
     
     class Meta:
+        ordering = ['-created_at']
         verbose_name = 'Набор для сравнения'
         verbose_name_plural = 'Наборы для сравнения'
-        ordering = ['-created_at']
     
     def __str__(self):
         return self.name
 
 
 class ComparisonItem(models.Model):
-    """Модель для хранения выбранных элементов"""
+    """Элемент сохраненного набора"""
     ITEM_TYPES = [
-        ('facility', 'Объект диспетчеризации'),
+        ('facility', 'Объект'),
         ('connection', 'Присоединение'),
         ('hardware', 'Оборудование'),
-        ('cabinet', 'Шкаф/панель'),
-        ('part', 'Комплектующее/Деталь'),
+        ('cabinet', 'Шкаф'),
+        ('part', 'Деталь'),
     ]
     
     comparison_set = models.ForeignKey(
         ComparisonSet,
         on_delete=models.CASCADE,
         related_name='items',
-        verbose_name='Набор для сравнения'
+        verbose_name='Набор'
     )
-    item_type = models.CharField(
-        max_length=20,
-        choices=ITEM_TYPES,
-        verbose_name='Тип элемента'
-    )
-    item_id = models.PositiveIntegerField(
-        verbose_name='ID элемента'
-    )
+    item_type = models.CharField(max_length=20, choices=ITEM_TYPES, verbose_name='Тип')
+    item_id = models.PositiveIntegerField(verbose_name='ID элемента')
     
     class Meta:
-        verbose_name = 'Элемент для сравнения'
-        verbose_name_plural = 'Элементы для сравнения'
         unique_together = ['comparison_set', 'item_type', 'item_id']
     
     def get_item(self):
-        """Получить объект элемента по типу и ID"""
+        """Получить объект элемента"""
         if self.item_type == 'facility':
             return Facility.objects.get(pk=self.item_id)
         elif self.item_type == 'connection':

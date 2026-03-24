@@ -7,7 +7,7 @@ import json
 
 from hardware.models import Facility, Connection, Hardware, Cabinet, Part
 from defects.models import Defect
-
+from analytics.models import ComparisonSet, ComparisonItem
 
 class AnalyticsTreeView(LoginRequiredMixin, TemplateView):
     template_name = 'analytics/analytics_tree.html'
@@ -255,3 +255,176 @@ def analyze_selection(request):
         'total_items': len(items_data),
         'total_defects': total_defects
     })
+
+
+#///////////////////////////////////////////////
+
+@login_required
+def get_item_name(request):
+    """Получение полного иерархического названия элемента"""
+    item_type = request.GET.get('type')
+    item_id = request.GET.get('id')
+    
+    if not item_type or not item_id:
+        return JsonResponse({'error': 'Не указаны параметры'}, status=400)
+    
+    try:
+        item_id = int(item_id)
+        
+        if item_type == 'facility':
+            obj = Facility.objects.get(pk=item_id)
+            name = obj.abbreviation  # "СШГЭС"
+            
+        elif item_type == 'connection':
+            obj = Connection.objects.select_related('facility').get(pk=item_id)
+            name = f"{obj.facility.abbreviation}.{obj.abbreviation}"  # "СШГЭС.Г9"
+            
+        elif item_type == 'hardware':
+            obj = Hardware.objects.select_related('connection__facility').get(pk=item_id)
+            parts = []
+            if obj.connection:
+                if obj.connection.facility:
+                    parts.append(obj.connection.facility.abbreviation)
+                parts.append(obj.connection.abbreviation)
+            parts.append(obj.abbreviation or obj.name)
+            name = ".".join(parts)  # "СШГЭС.Г9.МНУ ГА"
+            
+        elif item_type == 'cabinet':
+            obj = Cabinet.objects.select_related(
+                'hardware__connection__facility'
+            ).get(pk=item_id)
+            parts = []
+            if obj.hardware:
+                if obj.hardware.connection:
+                    if obj.hardware.connection.facility:
+                        parts.append(obj.hardware.connection.facility.abbreviation)
+                    parts.append(obj.hardware.connection.abbreviation)
+                parts.append(obj.hardware.abbreviation or obj.hardware.name)
+            parts.append(obj.abbreviation)
+            name = ".".join(parts)  # "СШГЭС.Г9.МНУ ГА.Г9.МА6"
+            
+        elif item_type == 'part':
+            obj = Part.objects.select_related(
+                'cabinet__hardware__connection__facility',
+                'component'
+            ).get(pk=item_id)
+            parts = []
+            if obj.cabinet:
+                if obj.cabinet.hardware:
+                    if obj.cabinet.hardware.connection:
+                        if obj.cabinet.hardware.connection.facility:
+                            parts.append(obj.cabinet.hardware.connection.facility.abbreviation)
+                        parts.append(obj.cabinet.hardware.connection.abbreviation)
+                    parts.append(obj.cabinet.hardware.abbreviation or obj.cabinet.hardware.name)
+                parts.append(obj.cabinet.abbreviation)
+            parts.append(obj.name)
+            name = ".".join(parts)  # "СШГЭС.Г9.МНУ ГА.Г9.МА6.RTD47"
+            
+        else:
+            return JsonResponse({'error': 'Неизвестный тип'}, status=400)
+        
+        return JsonResponse({'name': name})
+        
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=404)
+
+
+@login_required
+def save_comparison_set(request):
+    """Сохранение текущего набора выбранных элементов"""
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        set_name = data.get('name')
+        selected_items = request.session.get('selected_items', [])
+        
+        if not set_name:
+            return JsonResponse({'error': 'Введите название набора'}, status=400)
+        
+        if not selected_items:
+            return JsonResponse({'error': 'Нет выбранных элементов'}, status=400)
+        
+        # Создаем набор
+        comparison_set = ComparisonSet.objects.create(
+            name=set_name,
+            user=request.user
+        )
+        
+        # Сохраняем элементы
+        for item_key in selected_items:
+            item_type, item_id = item_key.split('_')
+            ComparisonItem.objects.create(
+                comparison_set=comparison_set,
+                item_type=item_type,
+                item_id=int(item_id)
+            )
+        
+        return JsonResponse({
+            'success': True,
+            'set_id': comparison_set.pk,
+            'set_name': comparison_set.name,
+            'created_at': comparison_set.created_at.strftime('%d.%m.%Y %H:%M')
+        })
+    
+    return JsonResponse({'error': 'Метод не разрешен'}, status=405)
+
+
+@login_required
+def load_comparison_set(request, pk):
+    """Загрузка сохраненного набора"""
+    comparison_set = get_object_or_404(ComparisonSet, pk=pk, user=request.user)
+    
+    # Восстанавливаем выбранные элементы в сессию
+    selected_items = []
+    for item in comparison_set.items.all():
+        selected_items.append(f"{item.item_type}_{item.item_id}")
+    
+    request.session['selected_items'] = selected_items
+    
+    # Возвращаем список элементов с названиями
+    items_data = []
+    for item in comparison_set.items.all():
+        obj = item.get_item()
+        if obj:
+            items_data.append({
+                'key': f"{item.item_type}_{item.item_id}",
+                'type': item.item_type,
+                'id': item.item_id,
+                'name': str(obj)
+            })
+    
+    return JsonResponse({
+        'success': True,
+        'selected_items': selected_items,
+        'items': items_data,
+        'count': len(selected_items)
+    })
+
+
+@login_required
+def delete_comparison_set(request, pk):
+    """Удаление сохраненного набора"""
+    if request.method == 'POST':
+        comparison_set = get_object_or_404(ComparisonSet, pk=pk, user=request.user)
+        comparison_set.delete()
+        return JsonResponse({'success': True})
+    
+    return JsonResponse({'error': 'Метод не разрешен'}, status=405)
+
+
+@login_required
+def comparison_sets_list(request):
+    """Список сохраненных наборов пользователя"""
+    sets = ComparisonSet.objects.filter(user=request.user)
+    data = [
+        {
+            'id': s.id,
+            'name': s.name,
+            'created_at': s.created_at.strftime('%d.%m.%Y %H:%M'),
+            'items_count': s.items.count()
+        }
+        for s in sets
+    ]
+    return JsonResponse({'sets': data})
+
+
+#//////////////////////////////////
