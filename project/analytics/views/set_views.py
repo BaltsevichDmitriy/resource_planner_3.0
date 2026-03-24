@@ -5,6 +5,8 @@ from django.urls import reverse
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.template.loader import render_to_string
+from django.utils import timezone
+from django.utils.timezone import localtime
 
 from defects.models import Defect
 from analytics.models import ComparisonSet, ComparisonItem
@@ -15,7 +17,13 @@ from analytics.helpers import get_defect_count, get_items_data_from_session
 @login_required
 def get_save_form_modal(request):
     """Возвращает форму сохранения набора для модального окна"""
-    selected_items = request.session.get('selected_items', [])
+    # Получаем выбранные элементы из POST запроса (от JS)
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        selected_items = data.get('items', [])
+    else:
+        # Fallback на сессию (для обратной совместимости)
+        selected_items = request.session.get('selected_items', [])
     
     if not selected_items:
         return JsonResponse({'error': 'Нет выбранных элементов'}, status=400)
@@ -37,13 +45,20 @@ def get_save_form_modal(request):
 
 @login_required
 def save_comparison_set(request):
-    """Сохранение текущего набора выбранных элементов и редирект на страницу аналитики"""
+    """Сохранение текущего набора выбранных элементов"""
     if request.method == 'POST':
-        form = ComparisonSetSaveForm(request.POST, user=request.user)
-        selected_items = request.session.get('selected_items', [])
+        data = json.loads(request.body)
+        set_name = data.get('name')
+        is_public = data.get('is_public', False)
+        selected_items = data.get('items', [])
+        
+        if not set_name:
+            return JsonResponse({'error': 'Введите название набора'}, status=400)
         
         if not selected_items:
             return JsonResponse({'error': 'Нет выбранных элементов'}, status=400)
+        
+        form = ComparisonSetSaveForm({'name': set_name, 'is_public': is_public}, user=request.user)
         
         if form.is_valid():
             comparison_set = ComparisonSet.objects.create(
@@ -66,13 +81,14 @@ def save_comparison_set(request):
                     item_id=item_id
                 )
             
+            # Обновляем сессию (синхронизируем)
+            request.session['selected_items'] = selected_items
+            
             return JsonResponse({
                 'success': True,
                 'redirect_url': reverse('analytics:analysis', kwargs={'set_id': comparison_set.pk}),
                 'set_id': comparison_set.pk,
                 'set_name': comparison_set.name,
-                'is_public': comparison_set.is_public,
-                'created_at': comparison_set.created_at.strftime('%d.%m.%Y %H:%M'),
                 'items_count': len(selected_items),
                 'total_defects': total_defects
             })

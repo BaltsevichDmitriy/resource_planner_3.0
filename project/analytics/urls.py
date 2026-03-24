@@ -7,7 +7,7 @@ urlpatterns = [
     path('', views.AnalyticsTreeView.as_view(), name='analytics-tree'),
     path('analysis/<int:set_id>/', views.AnalyticsAnalysisView.as_view(), name='analysis'),
     
-    # URL для дерева - имена должны быть: facility-ul, facility-li и т.д.
+    # URL для дерева
     path('facility/<int:pk>/ul/', views.FacilityUlView.as_view(), name='facility-ul'),
     path('facility/<int:pk>/li/', views.FacilityLiView.as_view(), name='facility-li'),
     path('connection/<int:pk>/ul/', views.ConnectionUlView.as_view(), name='connection-ul'),
@@ -24,11 +24,13 @@ urlpatterns = [
     path('selection/remove/', views.remove_from_selection, name='remove-from-selection'),
     path('selection/clear/', views.clear_selection, name='clear-selection'),
     path('selection/analyze/', views.analyze_selection, name='analyze-selection'),
-
     path('selection/item-name/', views.get_item_name, name='item-name'),
+    
+    # Эндпоинты для работы с наборами
+    path('selection/save-form/', views.get_save_form_modal, name='save-form'),
+    path('selection/save-set/', views.save_comparison_set, name='save-set'),
     path('selection/load-set/<int:pk>/', views.load_comparison_set, name='load-set'),
     path('selection/delete-set/<int:pk>/', views.delete_comparison_set, name='delete-set'),
     path('selection/sets-list/', views.comparison_sets_list, name='sets-list'),
     path('selection/save-form/', views.get_save_form_modal, name='save-form'),
-    path('selection/save-set/', views.save_comparison_set, name='save-set'),
 ]

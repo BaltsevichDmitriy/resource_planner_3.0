@@ -2,6 +2,7 @@ from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from analytics.models import ComparisonSet
+from django.utils.timezone import localtime
 
 
 class ComparisonSetSaveForm(forms.ModelForm):
@@ -33,7 +34,7 @@ class ComparisonSetSaveForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         
         # Устанавливаем placeholder с датой
-        default_name = f"Группа параметров {timezone.now().strftime('%d.%m.%Y %H:%M')}"
+        default_name = f"Группа параметров {localtime(timezone.now()).strftime('%d.%m.%Y %H:%M')}"
         self.fields['name'].widget.attrs['placeholder'] = default_name
     
     def clean_name(self):

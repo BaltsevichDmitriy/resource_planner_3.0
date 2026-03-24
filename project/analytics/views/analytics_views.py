@@ -19,7 +19,6 @@ class AnalyticsTreeView(LoginRequiredMixin, TemplateView):
 
 
 class AnalyticsAnalysisView(LoginRequiredMixin, TemplateView):
-    """Страница аналитики с графиками и фильтрами"""
     template_name = 'analytics/analytics_analysis.html'
     
     def get_context_data(self, **kwargs):

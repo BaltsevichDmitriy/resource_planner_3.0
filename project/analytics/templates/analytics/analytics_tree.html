@@ -107,21 +107,14 @@
     </div>
 </div>
 
-<!-- Модальное окно анализа -->
-<div class="modal fade" id="analysisModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Результаты анализа дефектов</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" id="analysisResults"></div>
-        </div>
-    </div>
-</div>
 
 <script>
     window.initialSelectedItems = {{ selected_items|safe }};
 </script>
-<script src="{% static 'analytics/js/analytics.js' %}"></script>
+<script src="{% static 'analytics/js/core/utils.js' %}"></script>
+<script src="{% static 'analytics/js/core/selection.js' %}"></script>
+<script src="{% static 'analytics/js/modals/loadModal.js' %}"></script>
+<script src="{% static 'analytics/js/modals/saveModal.js' %}"></script>
+<script src="{% static 'analytics/js/modals/analyzeModal.js' %}"></script>
+<script src="{% static 'analytics/js/main.js' %}"></script>
 {% endblock %}

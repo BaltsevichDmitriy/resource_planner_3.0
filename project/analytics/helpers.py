@@ -2,6 +2,13 @@
 from defects.models import Defect
 from hardware.models import Facility, Connection, Hardware, Cabinet, Part
 from analytics.constants import TYPE_DISPLAY
+from django.utils.timezone import localtime
+
+def format_datetime(dt):
+    """Форматирует datetime в локальное время"""
+    if not dt:
+        return ''
+    return localtime(dt).strftime('%d.%m.%Y %H:%M')
 
 
 def get_defect_count(item_type, item_id):
