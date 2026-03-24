@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404
+from django.urls import reverse
 from django.views.generic import TemplateView, DetailView
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
@@ -121,7 +122,26 @@ class PartLiView(DetailView):
         context = super().get_context_data(**kwargs)
         context['selected_items'] = self.request.session.get('selected_items', [])
         return context
-
+    
+class AnalyticsAnalysisView(LoginRequiredMixin, TemplateView):
+    """Страница аналитики с графиками и фильтрами"""
+    template_name = 'analytics/analytics_analysis.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        set_id = kwargs.get('set_id')
+        comparison_set = get_object_or_404(ComparisonSet, pk=set_id, user=self.request.user)
+        
+        # Получаем элементы набора с их статистикой
+        items_data = comparison_set.get_items_with_stats()
+        
+        context['comparison_set'] = comparison_set
+        context['items'] = items_data
+        context['total_items'] = len(items_data)
+        context['total_defects'] = sum(item['defect_count'] for item in items_data)
+        
+        return context
+    
 
 @login_required
 def add_to_selection(request):
@@ -451,7 +471,7 @@ def get_save_form_modal(request):
 
 @login_required
 def save_comparison_set(request):
-    """Сохранение текущего набора выбранных элементов"""
+    """Сохранение текущего набора выбранных элементов и редирект на страницу аналитики"""
     if request.method == 'POST':
         form = ComparisonSetSaveForm(request.POST, user=request.user)
         selected_items = request.session.get('selected_items', [])
@@ -503,8 +523,10 @@ def save_comparison_set(request):
                     item_id=item_id
                 )
             
+            # Возвращаем URL для редиректа
             return JsonResponse({
                 'success': True,
+                'redirect_url': reverse('analytics:analysis', kwargs={'set_id': comparison_set.pk}),
                 'set_id': comparison_set.pk,
                 'set_name': comparison_set.name,
                 'is_public': comparison_set.is_public,
