@@ -10,6 +10,109 @@
     padding: 20px;
 }
 
+/* Левая колонка с наборами */
+.sets-sidebar {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.sets-section {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.sets-section:last-child {
+    border-bottom: none;
+}
+
+.sets-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6c757d;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+}
+
+.set-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.set-item {
+    padding: 10px 12px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.set-item:hover {
+    background: #e9ecef;
+}
+
+.set-item.active {
+    background: #e7f1ff;
+    border-left: 3px solid #0d6efd;
+}
+
+.set-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    flex: 1;
+}
+
+.set-meta {
+    font-size: 0.7rem;
+    color: #6c757d;
+    margin-left: 8px;
+}
+
+.set-badge {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 12px;
+    background: #dee2e6;
+    color: #495057;
+}
+
+.set-badge.public {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.set-badge.private {
+    background: #e2e3e5;
+    color: #41464b;
+}
+
+.delete-set {
+    color: #dc3545;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    padding: 0 5px;
+}
+
+.set-item:hover .delete-set {
+    opacity: 1;
+}
+
+.delete-set:hover {
+    color: #bb2d3b;
+}
+
+/* Основной контент */
+.main-content {
+    padding-left: 20px;
+}
+
 .set-info {
     background: #f8f9fa;
     border-radius: 8px;
@@ -18,12 +121,12 @@
     border-left: 4px solid #0d6efd;
 }
 
-.set-name {
+.set-name-large {
     font-size: 1.2rem;
     font-weight: 600;
 }
 
-.set-meta {
+.set-meta-large {
     font-size: 0.85rem;
     color: #6c757d;
     margin-top: 5px;
@@ -55,6 +158,22 @@
     margin-top: 5px;
 }
 
+.chart-container {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.chart-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+
 .items-table {
     background: white;
     border-radius: 8px;
@@ -71,22 +190,6 @@
     padding: 10px 12px;
     border-bottom: 1px solid #e9ecef;
 }
-
-.chart-container {
-    background: white;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 25px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
-
-.chart-title {
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e9ecef;
-}
 </style>
 {% endblock %}
 
@@ -100,95 +203,206 @@
 </nav>
 
 <div class="analysis-container">
-    <!-- Информация о наборе -->
-    <div class="set-info">
-        <div class="d-flex justify-content-between align-items-start">
-            <div>
-                <div class="set-name">📊 {{ comparison_set.name }}</div>
-                <div class="set-meta">
-                    Создан: {{ comparison_set.created_at|date:"d.m.Y H:i" }} | 
-                    Пользователь: {{ comparison_set.user.get_full_name|default:comparison_set.user.username }}
-                    {% if comparison_set.is_public %} | 🌍 Общий доступ{% endif %}
+    <div class="row">
+        <!-- Левая колонка - список наборов -->
+        <div class="col-md-3">
+            <div class="sets-sidebar">
+                <!-- Личные наборы -->
+                {% if personal_sets %}
+                <div class="sets-section">
+                    <div class="sets-title">📁 Личные наборы</div>
+                    <ul class="set-list">
+                        {% for set in personal_sets %}
+                        <li class="set-item {% if set.id == comparison_set.id %}active{% endif %}" 
+                            onclick="loadSet({{ set.id }})">
+                            <div class="set-name">{{ set.name }}</div>
+                            <div class="set-meta">{{ set.created_at|date:"d.m.Y" }}</div>
+                            <span class="set-badge private">личный</span>
+                            <span class="delete-set" onclick="event.stopPropagation(); deleteSet({{ set.id }})">🗑</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                <!-- Общие наборы -->
+                {% if public_sets %}
+                <div class="sets-section">
+                    <div class="sets-title">🌍 Общие наборы</div>
+                    <ul class="set-list">
+                        {% for set in public_sets %}
+                        <li class="set-item {% if set.id == comparison_set.id %}active{% endif %}" 
+                            onclick="loadSet({{ set.id }})">
+                            <div class="set-name">{{ set.name }}</div>
+                            <div class="set-meta">{{ set.created_at|date:"d.m.Y" }}</div>
+                            <span class="set-badge public">общий</span>
+                            <span class="delete-set" onclick="event.stopPropagation(); deleteSet({{ set.id }})">🗑</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                {% if not personal_sets and not public_sets %}
+                <div class="sets-section text-center py-4">
+                    <p class="text-muted mb-0">Нет сохраненных наборов</p>
+                    <a href="{% url 'analytics:analytics-tree' %}" class="btn btn-sm btn-outline-primary mt-2">
+                        Создать набор
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Правая колонка - основной контент -->
+        <div class="col-md-9">
+            <!-- Информация о текущем наборе -->
+            <div class="set-info">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="set-name-large">📊 {{ comparison_set.name }}</div>
+                        <div class="set-meta-large">
+                            Создан: {{ comparison_set.created_at|date:"d.m.Y H:i" }} | 
+                            Пользователь: {{ comparison_set.user.get_full_name|default:comparison_set.user.username }}
+                            {% if comparison_set.is_public %} | 🌍 Общий доступ{% endif %}
+                        </div>
+                    </div>
+                    <a href="{% url 'analytics:analytics-tree' %}" class="btn btn-sm btn-outline-secondary">
+                        ← Вернуться к выбору
+                    </a>
                 </div>
             </div>
-            <a href="{% url 'analytics:analytics-tree' %}" class="btn btn-sm btn-outline-secondary">
-                ← Вернуться к выбору
-            </a>
-        </div>
-    </div>
-    
-    <!-- Карточки со статистикой -->
-    <div class="stats-cards">
-        <div class="stat-card">
-            <div class="stat-value">{{ total_items }}</div>
-            <div class="stat-label">Элементов в наборе</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value {% if total_defects > 0 %}text-danger{% else %}text-success{% endif %}">
-                {{ total_defects }}
+            
+            <!-- Карточки со статистикой -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-value">{{ total_items }}</div>
+                    <div class="stat-label">Элементов в наборе</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value {% if total_defects > 0 %}text-danger{% else %}text-success{% endif %}">
+                        {{ total_defects }}
+                    </div>
+                    <div class="stat-label">Всего дефектов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ items|length }}</div>
+                    <div class="stat-label">Типов элементов</div>
+                </div>
             </div>
-            <div class="stat-label">Всего дефектов</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{{ items|length }}</div>
-            <div class="stat-label">Типов элементов</div>
-        </div>
-    </div>
-    
-    <!-- График распределения дефектов -->
-    <div class="chart-container">
-        <div class="chart-title">📈 Распределение дефектов по элементам</div>
-        <canvas id="defectsChart" height="300"></canvas>
-    </div>
-    
-    <!-- Таблица элементов -->
-    <div class="chart-container">
-        <div class="chart-title">📋 Детальный список элементов</div>
-        <div class="table-responsive">
-            <table class="items-table table table-sm">
-                <thead>
-                    <tr>
-                        <th>Элемент</th>
-                        <th>Тип</th>
-                        <th class="text-end">Количество дефектов</th>
-                        <th class="text-end">Доля</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in items %}
-                    <tr>
-                        <td>{{ item.name }}</td>
-                        <td><span class="badge bg-secondary">{{ item.type_display }}</span></td>
-                        <td class="text-end">
-                            <span class="badge {% if item.defect_count > 0 %}bg-danger{% else %}bg-secondary{% endif %}">
-                                {{ item.defect_count }}
-                            </span>
-                        </td>
-                        <td class="text-end">
-                            {% if total_defects > 0 %}
-                                {{ item.defect_count|floatformat:1 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            
+            <!-- График распределения дефектов -->
+            <div class="chart-container">
+                <div class="chart-title">📈 Распределение дефектов по элементам</div>
+                <canvas id="defectsChart" height="300"></canvas>
+            </div>
+            
+            <!-- Таблица элементов -->
+            <div class="chart-container">
+                <div class="chart-title">📋 Детальный список элементов</div>
+                <div class="table-responsive">
+                    <table class="items-table table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Элемент</th>
+                                <th>Тип</th>
+                                <th class="text-end">Количество дефектов</th>
+                                <th class="text-end">Доля</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td><span class="badge bg-secondary">{{ item.type_display }}</span></td>
+                                <td class="text-end">
+                                    <span class="badge {% if item.defect_count > 0 %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ item.defect_count }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    {% if total_defects > 0 %}
+                                        {{ item.defect_count|floatformat:1 }}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
 <script>
+// Функция загрузки набора
+function loadSet(setId) {
+    fetch(`/analytics/selection/load-set/${setId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = `/analytics/analysis/${setId}/`;
+            } else {
+                alert('Ошибка загрузки набора');
+            }
+        });
+}
+
+// Функция удаления набора
+function deleteSet(setId) {
+    if (confirm('Удалить сохраненный набор?')) {
+        fetch(`/analytics/selection/delete-set/${setId}/`, {
+            method: 'POST',
+            headers: {'X-CSRFToken': getCookie('csrftoken')}
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Перезагружаем страницу, чтобы обновить список
+                window.location.reload();
+            } else {
+                alert('Ошибка удаления');
+            }
+        });
+    }
+}
+
+function getCookie(name) {
+    let value = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                value = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return value;
+}
+
+// График
 document.addEventListener('DOMContentLoaded', function() {
-    // Данные для графика
     const items = {{ items|safe }};
-    const labels = items.map(item => item.name.length > 30 ? item.name.substring(0, 27) + '...' : item.name);
+    
+    if (items.length === 0) {
+        document.getElementById('defectsChart').style.display = 'none';
+        document.getElementById('defectsChart').parentElement.innerHTML = '<div class="text-center py-5 text-muted">Нет данных для отображения</div>';
+        return;
+    }
+    
+    const labels = items.map(item => {
+        const name = item.name;
+        return name.length > 30 ? name.substring(0, 27) + '...' : name;
+    });
     const data = items.map(item => item.defect_count);
     const colors = data.map(count => count > 0 ? '#dc3545' : '#6c757d');
     
-    // Создаем график
     const ctx = document.getElementById('defectsChart').getContext('2d');
     new Chart(ctx, {
         type: 'bar',

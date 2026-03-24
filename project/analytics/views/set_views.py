@@ -137,7 +137,7 @@ def delete_comparison_set(request, pk):
     if request.method == 'POST':
         comparison_set = get_object_or_404(ComparisonSet, pk=pk, user=request.user)
         comparison_set.delete()
-        return JsonResponse({'success': True})
+        return JsonResponse({'success': True, 'redirect_url': reverse('analytics:analytics-tree')})
     
     return JsonResponse({'error': 'Метод не разрешен'}, status=405)
 

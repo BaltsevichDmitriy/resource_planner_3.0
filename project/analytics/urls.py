@@ -6,6 +6,7 @@ app_name = 'analytics'
 urlpatterns = [
     path('', views.AnalyticsTreeView.as_view(), name='analytics-tree'),
     path('analysis/<int:set_id>/', views.AnalyticsAnalysisView.as_view(), name='analysis'),
+    path('analysis/temp/', views.AnalyticsTempAnalysisView.as_view(), name='temp-analysis'),
     
     # URL для дерева
     path('facility/<int:pk>/ul/', views.FacilityUlView.as_view(), name='facility-ul'),
@@ -32,5 +33,4 @@ urlpatterns = [
     path('selection/load-set/<int:pk>/', views.load_comparison_set, name='load-set'),
     path('selection/delete-set/<int:pk>/', views.delete_comparison_set, name='delete-set'),
     path('selection/sets-list/', views.comparison_sets_list, name='sets-list'),
-    path('selection/save-form/', views.get_save_form_modal, name='save-form'),
 ]

@@ -89,25 +89,13 @@ def analyze_selection(request):
     if not selected_items:
         return JsonResponse({'error': 'Нет выбранных элементов'}, status=400)
     
-    comparison_set = ComparisonSet.objects.create(
-        name=f"Анализ {format_datetime(timezone.now())}",
-        user=request.user,
-        is_public=False
-    )
-    
-    for item_key in selected_items:
-        item_type, item_id = item_key.split('_')
-        ComparisonItem.objects.create(
-            comparison_set=comparison_set,
-            item_type=item_type,
-            item_id=int(item_id)
-        )
-    
+    # Сохраняем выбранные элементы в сессию как временный набор
+    request.session['temp_analysis_set'] = selected_items
     request.session['selected_items'] = selected_items
     
     return JsonResponse({
         'success': True,
-        'redirect_url': reverse('analytics:analysis', kwargs={'set_id': comparison_set.pk})
+        'redirect_url': reverse('analytics:temp-analysis')
     })
 
 
