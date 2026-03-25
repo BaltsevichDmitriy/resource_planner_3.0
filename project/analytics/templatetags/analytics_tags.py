@@ -5,6 +5,22 @@ register = template.Library()
 
 
 @register.filter
+def get_item(dictionary, key):
+    """Получить значение из словаря по ключу"""
+    if dictionary is None:
+        return None
+    return dictionary.get(key)
+
+
+@register.filter
+def get_attr(obj, attr):
+    """Получить атрибут объекта"""
+    if obj is None:
+        return None
+    return getattr(obj, attr, None)
+
+
+@register.filter
 def node_id(obj):
     """Возвращает уникальный ID узла"""
     model_name = obj.__class__.__name__.lower()

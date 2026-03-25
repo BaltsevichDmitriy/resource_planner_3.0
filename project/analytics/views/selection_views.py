@@ -119,6 +119,8 @@ def get_item_defects(request):
     """Получение списка дефектов для элемента"""
     item_type = request.GET.get('type')
     item_id = request.GET.get('id')
+    date_from = request.GET.get('date_from')
+    date_to = request.GET.get('date_to')
     
     if not item_type or not item_id:
         return JsonResponse({'error': 'Не указаны параметры'}, status=400)
@@ -126,46 +128,41 @@ def get_item_defects(request):
     try:
         item_id = int(item_id)
         
-        # Получаем дефекты в зависимости от типа элемента
+        # Получаем queryset дефектов
         if item_type == 'facility':
             defects = Defect.objects.filter(
                 part__cabinet__hardware__connection__facility_id=item_id
-            ).select_related(
-                'part__cabinet__hardware__connection__facility',
-                'employee'
-            ).order_by('-date')
+            )
         elif item_type == 'connection':
             defects = Defect.objects.filter(
                 part__cabinet__hardware__connection_id=item_id
-            ).select_related(
-                'part__cabinet__hardware__connection__facility',
-                'employee'
-            ).order_by('-date')
+            )
         elif item_type == 'hardware':
             defects = Defect.objects.filter(
                 part__cabinet__hardware_id=item_id
-            ).select_related(
-                'part__cabinet__hardware__connection__facility',
-                'employee'
-            ).order_by('-date')
+            )
         elif item_type == 'cabinet':
             defects = Defect.objects.filter(
                 part__cabinet_id=item_id
-            ).select_related(
-                'part__cabinet__hardware__connection__facility',
-                'employee'
-            ).order_by('-date')
+            )
         elif item_type == 'part':
             defects = Defect.objects.filter(
                 part_id=item_id
-            ).select_related(
-                'part__cabinet__hardware__connection__facility',
-                'employee'
-            ).order_by('-date')
+            )
         else:
             return JsonResponse({'error': 'Неизвестный тип'}, status=400)
         
-        # Формируем список дефектов для JSON
+        # Применяем фильтр по дате
+        if date_from:
+            defects = defects.filter(date__gte=date_from)
+        if date_to:
+            defects = defects.filter(date__lte=date_to)
+        
+        defects = defects.select_related(
+            'part__cabinet__hardware__connection__facility',
+            'employee'
+        ).order_by('-date')
+        
         defects_data = []
         for defect in defects:
             defects_data.append({

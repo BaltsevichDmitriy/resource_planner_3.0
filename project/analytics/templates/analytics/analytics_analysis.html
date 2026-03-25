@@ -1,62 +1,110 @@
 {% extends "base.html" %}
 {% load static %}
+{% load analytics_tags %}
 
 {% block title %}Аналитика дефектов: {{ comparison_set.name }}{% endblock %}
 
 {% block extra_css %}
 <link href="{% static 'analytics/css/analysis.css' %}" rel="stylesheet">
 <style>
+.period-edit {
+    font-size: 0.7rem;
+    color: #6c757d;
+    cursor: pointer;
+    margin-left: 5px;
+}
+.period-edit:hover {
+    color: #0d6efd;
+}
+
 .defect-list {
     max-height: 500px;
     overflow-y: auto;
 }
-
 .defect-item {
     padding: 12px;
     border-bottom: 1px solid #e9ecef;
     cursor: pointer;
     transition: background 0.2s;
 }
-
 .defect-item:hover {
     background: #f8f9fa;
 }
-
 .defect-date {
     font-size: 0.85rem;
     font-weight: 500;
     color: #0d6efd;
 }
-
 .defect-description {
     margin-top: 5px;
     font-size: 0.9rem;
 }
-
 .defect-meta {
     font-size: 0.75rem;
     color: #6c757d;
     margin-top: 5px;
 }
-
 .repaired-badge {
     font-size: 0.7rem;
     padding: 2px 6px;
     border-radius: 12px;
 }
-
 .repaired-badge.repaired {
     background: #d1e7dd;
     color: #0f5132;
 }
-
 .repaired-badge.not-repaired {
     background: #f8d7da;
     color: #842029;
 }
-
-.defect-link {
+.defect-count-link {
     cursor: pointer;
+    color: #0d6efd;
+    text-decoration: none;
+    font-weight: 500;
+}
+.defect-count-link:hover {
+    text-decoration: underline;
+}
+.defect-count-static {
+    color: #212529;
+    font-weight: 500;
+}
+
+.period-header {
+    text-align: center;
+    cursor: pointer;
+    padding: 8px;
+    transition: background 0.2s;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.period-header.active {
+    background: #e7f1ff;
+    box-shadow: inset 0 0 0 2px #0d6efd;
+}
+.period-header:hover {
+    background: #f0f0f0;
+}
+.period-name {
+    font-weight: 600;
+    color: #0d6efd;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.period-date-range {
+    font-size: 0.65rem;
+    color: #6c757d;
+    display: block;
+    line-height: 1.3;
+}
+.period-cell {
+    text-align: center;
+    min-width: 100px;
 }
 </style>
 {% endblock %}
@@ -75,14 +123,12 @@
         <!-- Левая колонка - список наборов -->
         <div class="col-md-3">
             <div class="sets-sidebar">
-                <!-- Личные наборы -->
                 {% if personal_sets %}
                 <div class="sets-section">
                     <div class="sets-title">📁 Личные наборы</div>
                     <ul class="set-list">
                         {% for set in personal_sets %}
-                        <li class="set-item {% if set.id == comparison_set.id %}active{% endif %}" 
-                            onclick="loadSet({{ set.id }})">
+                        <li class="set-item {% if set.id == comparison_set.id %}active{% endif %}" onclick="loadSet({{ set.id }})">
                             <div class="set-name">{{ set.name }}</div>
                             <div class="set-meta">{{ set.created_at|date:"d.m.Y" }}</div>
                             <span class="set-badge private">личный</span>
@@ -92,15 +138,12 @@
                     </ul>
                 </div>
                 {% endif %}
-                
-                <!-- Общие наборы -->
                 {% if public_sets %}
                 <div class="sets-section">
                     <div class="sets-title">🌍 Общие наборы</div>
                     <ul class="set-list">
                         {% for set in public_sets %}
-                        <li class="set-item {% if set.id == comparison_set.id %}active{% endif %}" 
-                            onclick="loadSet({{ set.id }})">
+                        <li class="set-item {% if set.id == comparison_set.id %}active{% endif %}" onclick="loadSet({{ set.id }})">
                             <div class="set-name">{{ set.name }}</div>
                             <div class="set-meta">{{ set.created_at|date:"d.m.Y" }}</div>
                             <span class="set-badge public">общий</span>
@@ -110,13 +153,10 @@
                     </ul>
                 </div>
                 {% endif %}
-                
                 {% if not personal_sets and not public_sets %}
                 <div class="sets-section text-center py-4">
                     <p class="text-muted mb-0">Нет сохраненных наборов</p>
-                    <a href="{% url 'analytics:analytics-tree' %}" class="btn btn-sm btn-outline-primary mt-2">
-                        Создать набор
-                    </a>
+                    <a href="{% url 'analytics:analytics-tree' %}" class="btn btn-sm btn-outline-primary mt-2">Создать набор</a>
                 </div>
                 {% endif %}
             </div>
@@ -124,7 +164,6 @@
         
         <!-- Правая колонка - основной контент -->
         <div class="col-md-9">
-            <!-- Информация о текущем наборе -->
             <div class="set-info">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
@@ -135,27 +174,7 @@
                             {% if comparison_set.is_public %} | 🌍 Общий доступ{% endif %}
                         </div>
                     </div>
-                    <a href="{% url 'analytics:analytics-tree' %}" class="btn btn-sm btn-outline-secondary">
-                        ← Вернуться к выбору
-                    </a>
-                </div>
-            </div>
-            
-            <!-- Карточки со статистикой -->
-            <div class="stats-cards">
-                <div class="stat-card">
-                    <div class="stat-value">{{ total_items }}</div>
-                    <div class="stat-label">Элементов в наборе</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value {% if total_defects > 0 %}text-danger{% else %}text-success{% endif %}">
-                        {{ total_defects }}
-                    </div>
-                    <div class="stat-label">Всего дефектов</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">{{ items|length }}</div>
-                    <div class="stat-label">Типов элементов</div>
+                    <a href="{% url 'analytics:analytics-tree' %}" class="btn btn-sm btn-outline-secondary">← Вернуться к выбору</a>
                 </div>
             </div>
             
@@ -169,44 +188,114 @@
             <div class="chart-container">
                 <div class="chart-title">📋 Детальный список элементов</div>
                 <div class="table-responsive">
-                    <table class="items-table table table-sm">
+                    <table class="period-table">
+
                         <thead>
                             <tr>
                                 <th>Элемент</th>
-                                <th>Тип</th>
-                                <th class="text-end">Количество дефектов</th>
-                                <th class="text-end">Доля</th>
+                                {% for period_key, period_data in periods.items %}
+                                <th class="period-cell">
+                                    <div class="period-header" data-period="{{ period_key }}" onclick="handlePeriodClick('{{ period_key }}', this)">
+                                        <div class="period-name">
+                                            {{ period_data.name }}
+                                            <span class="period-edit" onclick="event.stopPropagation(); showPeriodConfigModal('{{ period_key }}', '{{ period_data.name }}', '{{ period_data.date_from }}', '{{ period_data.date_to }}')">✎</span>
+                                        </div>
+                                        <div class="period-date-range">
+                                            {{ period_data.date_from }} - {{ period_data.date_to }}
+                                        </div>
+                                    </div>
+                                </th>
+                                {% endfor %}
+                                <th class="period-cell">
+                                    <div class="period-header" data-period="all" onclick="handlePeriodClick('all', this)">
+                                        <div class="period-name">Всего</div>
+                                        <div class="period-date-range">&nbsp;</div>
+                                    </div>
+                                </th>>
                             </tr>
                         </thead>
+
                         <tbody>
                             {% for item in items %}
                             <tr>
-                                <td>{{ item.name }}</td>
-                                <td><span class="badge bg-secondary">{{ item.type_display }}</span></td>
-                                <td class="text-end">
-                                    <a href="#" class="defect-link text-decoration-none"
+                                <td style="text-align: left;">{{ item.name }}</td>
+                               {% for period_key in periods.keys %}
+                                <td class="period-cell">
+                                    {% with count=item.periods|get_item:period_key %}
+                                    {% if count > 0 %}
+                                    <a href="#" class="defect-count-link"
+                                    data-type="{{ item.type }}"
+                                    data-id="{{ item.id }}"
+                                    data-name="{{ item.name|escapejs }}"
+                                    data-period="{{ period_key }}"
+                                    data-date-from="{{ periods|get_item:period_key|get_attr:'date_from'|default:'' }}"
+                                    data-date-to="{{ periods|get_item:period_key|get_attr:'date_to'|default:'' }}"
+                                    onclick="showDefectsModalPeriod(this, event)">
+                                        {{ count }}
+                                    </a>
+                                    {% else %}
+                                    <span class="defect-count-static">{{ count }}</span>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                                {% endfor %}
+                                <td class="period-cell">
+                                    {% if item.all_count > 0 %}
+                                    <a href="#" class="defect-count-link"
                                        data-type="{{ item.type }}"
                                        data-id="{{ item.id }}"
                                        data-name="{{ item.name|escapejs }}"
-                                       data-count="{{ item.defect_count }}"
                                        onclick="showDefectsModal(this, event)">
-                                        <span class="badge {% if item.defect_count > 0 %}bg-danger{% else %}bg-secondary{% endif %}">
-                                            {{ item.defect_count }}
-                                        </span>
+                                        {{ item.all_count }}
                                     </a>
-                                </td>
-                                <td class="text-end">
-                                    {% if total_defects > 0 %}
-                                        {{ item.defect_count|floatformat:1 }}%
                                     {% else %}
-                                        0%
+                                    <span class="defect-count-static">{{ item.all_count }}</span>
                                     {% endif %}
                                 </td>
                             </tr>
                             {% endfor %}
                         </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td><strong>ИТОГО:</strong></td>
+                                {% for period_key in periods.keys %}
+                                <td class="period-cell"><strong>{{ totals|get_item:period_key }}</strong></td>
+                                {% endfor %}
+                                <td class="period-cell"><strong>{{ totals.all }}</strong></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно настройки периода -->
+<div class="modal fade" id="periodConfigModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Настройка периода</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Название периода</label>
+                    <input type="text" class="form-control" id="periodConfigName">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Начало периода</label>
+                    <input type="date" class="form-control" id="periodConfigFrom">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Конец периода</label>
+                    <input type="date" class="form-control" id="periodConfigTo">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="savePeriodConfigBtn">Сохранить</button>
             </div>
         </div>
     </div>
@@ -221,13 +310,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div id="defectsList">
-                    <div class="text-center py-5">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Загрузка...</span>
-                        </div>
-                    </div>
-                </div>
+                <div id="defectsList"><div class="text-center py-5"><div class="spinner-border text-primary"></div></div></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
@@ -238,73 +321,40 @@
 
 <script src="{% static 'analytics/vendor/chart.js/chart.min.js' %}"></script>
 <script src="{% static 'analytics/js/core/utils.js' %}"></script>
-<script src="{% static 'analytics/js/modals/loadModal.js' %}"></script>
+<script src="{% static 'analytics/js/core/selection.js' %}"></script>  
+<!--<script src="{% static 'analytics/js/modals/loadModal.js' %}"></script> -->
 <script src="{% static 'analytics/js/pages/analysis.js' %}"></script>
 <script>
-    // Передаем данные в JS
     window.analysisItems = {{ items|safe }};
+    window.periodsData = {
+        {% for period_key, period_data in periods.items %}
+        '{{ period_key }}': {
+            name: '{{ period_data.name }}',
+            from: '{{ period_data.date_from }}',
+            to: '{{ period_data.date_to }}'
+        },
+        {% endfor %}
+    };
     
-    function showDefectsModal(element, event) {
-        event.preventDefault();
-        
-        const type = element.dataset.type;
-        const id = element.dataset.id;
-        const name = element.dataset.name;
-        const count = element.dataset.count;
-        
-        // Устанавливаем заголовок модального окна
-        document.getElementById('defectsModalTitle').innerHTML = `${name} (${count} дефектов)`;
-        
-        // Показываем модальное окно
-        const modal = new bootstrap.Modal(document.getElementById('defectsModal'));
-        modal.show();
-        
-        // Загружаем список дефектов
-        fetch(`/analytics/selection/item-defects/?type=${type}&id=${id}`)
-            .then(response => response.json())
-            .then(data => {
-                const container = document.getElementById('defectsList');
-                
-                if (data.success && data.defects.length > 0) {
-                    let html = '';
-                    data.defects.forEach(defect => {
-                        html += `
-                            <div class="defect-item" onclick="window.location.href='/defects/${defect.id}'">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div style="flex: 1;">
-                                        <div class="defect-date">📅 ${escapeHtml(defect.date)}</div>
-                                        <div class="defect-description">${escapeHtml(defect.description)}</div>
-                                        <div class="defect-meta">
-                                            👤 ${escapeHtml(defect.employee)} | 
-                                            📍 ${escapeHtml(defect.element_name)}
-                                        </div>
-                                    </div>
-                                    <div class="ms-3">
-                                        ${defect.repair_date ? 
-                                            `<span class="repaired-badge repaired">✅ Устранен ${defect.repair_date}</span>` : 
-                                            `<span class="repaired-badge not-repaired">⏳ Не устранен</span>`
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
-                    container.innerHTML = html;
-                } else {
-                    container.innerHTML = '<div class="text-center py-5 text-muted">Нет дефектов для этого элемента</div>';
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                document.getElementById('defectsList').innerHTML = '<div class="text-center py-5 text-danger">Ошибка загрузки дефектов</div>';
-            });
+    document.addEventListener('DOMContentLoaded', function() {
+    initChart(window.analysisItems);
+    
+    // Активируем первый период по умолчанию
+    const firstHeader = document.querySelector('.period-header');
+    if (firstHeader && firstHeader.dataset.period) {
+        firstHeader.classList.add('active');
+        updateChartByPeriod(firstHeader.dataset.period);
     }
     
-    function escapeHtml(str) {
-        if (!str) return '';
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
-    }
+    // Обработчик сохранения периода
+    const saveBtn = document.getElementById('savePeriodConfigBtn');
+    if (saveBtn) saveBtn.addEventListener('click', savePeriodConfig);
+    });
+    
+    // Переопределяем функцию для обработки клика по заголовку
+    window.showPeriodConfigModal = showPeriodConfigModal;
+    window.showDefectsModal = showDefectsModal;
+    window.showDefectsModalPeriod = showDefectsModalPeriod;
+    window.updateChartByPeriod = updateChartByPeriod;
 </script>
 {% endblock %}
