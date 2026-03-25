@@ -8,7 +8,7 @@ from analytics.views.tree_views import (
 )
 from analytics.views.selection_views import (
     add_to_selection, remove_from_selection,
-    clear_selection, analyze_selection, get_item_name
+    clear_selection, analyze_selection, get_item_name, get_item_defects
 )
 from analytics.views.set_views import (
     get_save_form_modal, save_comparison_set,
