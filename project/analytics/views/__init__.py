@@ -1,4 +1,4 @@
-from analytics.views.analytics_views import AnalyticsTreeView, AnalyticsAnalysisView, AnalyticsTempAnalysisView
+from analytics.views.analytics_views import AnalyticsTreeView, AnalyticsAnalysisView
 from analytics.views.tree_views import (
     FacilityUlView, FacilityLiView,
     ConnectionUlView, ConnectionLiView,

@@ -89,13 +89,12 @@ def analyze_selection(request):
     if not selected_items:
         return JsonResponse({'error': 'Нет выбранных элементов'}, status=400)
     
-    # Сохраняем выбранные элементы в сессию как временный набор
-    request.session['temp_analysis_set'] = selected_items
+    # Сохраняем в сессию
     request.session['selected_items'] = selected_items
     
     return JsonResponse({
         'success': True,
-        'redirect_url': reverse('analytics:temp-analysis')
+        'redirect_url': reverse('analytics:analysis')
     })
 
 

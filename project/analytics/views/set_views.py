@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.template.loader import render_to_string
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.timezone import localtime
 
@@ -81,7 +82,7 @@ def save_comparison_set(request):
                     item_id=item_id
                 )
             
-            # Обновляем сессию (синхронизируем)
+            # Обновляем сессию
             request.session['selected_items'] = selected_items
             
             return JsonResponse({
@@ -104,7 +105,12 @@ def save_comparison_set(request):
 @login_required
 def load_comparison_set(request, pk):
     """Загрузка сохраненного набора"""
-    comparison_set = get_object_or_404(ComparisonSet, pk=pk, user=request.user)
+    # Набор может быть либо личным пользователя, либо общим
+    comparison_set = get_object_or_404(
+        ComparisonSet.objects.filter(
+            Q(pk=pk) & (Q(user=request.user) | Q(is_public=True))
+        )
+    )
     
     selected_items = []
     for item in comparison_set.items.all():

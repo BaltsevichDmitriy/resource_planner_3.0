@@ -5,8 +5,8 @@ app_name = 'analytics'
 
 urlpatterns = [
     path('', views.AnalyticsTreeView.as_view(), name='analytics-tree'),
+    path('analysis/', views.AnalyticsAnalysisView.as_view(), name='analysis'),
     path('analysis/<int:set_id>/', views.AnalyticsAnalysisView.as_view(), name='analysis'),
-    path('analysis/temp/', views.AnalyticsTempAnalysisView.as_view(), name='temp-analysis'),
     
     # URL для дерева
     path('facility/<int:pk>/ul/', views.FacilityUlView.as_view(), name='facility-ul'),
