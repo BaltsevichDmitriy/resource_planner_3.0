@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from hardware.models import Facility
 from analytics.models import ComparisonSet
 from analytics.helpers import get_items_data_with_custom_periods
-
+from analytics.helpers import get_defect_count_by_period, get_item_full_name, get_defect_count
 
 class AnalyticsTreeView(LoginRequiredMixin, TemplateView):
     """Страница выбора элементов (конструктор аналитики)"""
@@ -76,19 +76,45 @@ class AnalyticsAnalysisView(LoginRequiredMixin, TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        
+    
         if self.comparison_set:
-            selected_items = [f"{item.item_type}_{item.item_id}" for item in self.comparison_set.items.all()]
-        else:
-            selected_items = self.selected_items
-        
-        # Получаем данные для каждого периода
-        items_data, totals = get_items_data_with_custom_periods(selected_items, self.periods)
-        
-        if self.comparison_set:
+            items_data = []
+            totals = {key: 0 for key in self.periods.keys()}
+            totals['all'] = 0
+            
+            for item in self.comparison_set.items.all().order_by('order'):
+                name = get_item_full_name(item.item_type, item.item_id)
+                all_count = get_defect_count(item.item_type, item.item_id)
+                
+                period_counts = {}
+                for period_key, period_data in self.periods.items():
+                    if period_data.get('date_from') and period_data.get('date_to'):
+                        date_from = datetime.strptime(period_data['date_from'], '%Y-%m-%d').date()
+                        date_to = datetime.strptime(period_data['date_to'], '%Y-%m-%d').date()
+                        count = get_defect_count_by_period(item.item_type, item.item_id, 'custom', date_from, date_to)
+                    else:
+                        count = 0
+                    period_counts[period_key] = count
+                    totals[period_key] += count
+                
+                totals['all'] += all_count
+                
+                items_data.append({
+                    'type': item.item_type,
+                    'id': item.item_id,
+                    'name': name,
+                    'all_count': all_count,
+                    'periods': period_counts,
+                })
+            
             context['comparison_set'] = self.comparison_set
             context['is_temp'] = False
+            
         else:
+            # Для временного анализа - используем helpers
+            from analytics.helpers import get_items_data_with_custom_periods
+            items_data, totals = get_items_data_with_custom_periods(self.selected_items, self.periods)
+            
             class TempSet:
                 def __init__(self, user):
                     self.name = "Текущий анализ"
@@ -96,6 +122,7 @@ class AnalyticsAnalysisView(LoginRequiredMixin, TemplateView):
                     self.is_public = False
                     self.created_at = timezone.now()
                     self.pk = None
+            
             context['comparison_set'] = TempSet(self.request.user)
             context['is_temp'] = True
         

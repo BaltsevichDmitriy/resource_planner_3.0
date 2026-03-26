@@ -1,0 +1,353 @@
+/* analysis.css - стили для страницы аналитики */
+
+.analysis-container {
+    padding: 20px;
+}
+
+/* Левая колонка с наборами */
+.sets-sidebar {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.sets-section {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.sets-section:last-child {
+    border-bottom: none;
+}
+
+.sets-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6c757d;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+}
+
+.set-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.set-item {
+    padding: 10px 12px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.set-item:hover {
+    background: #e9ecef;
+}
+
+.set-item.active {
+    background: #e7f1ff;
+    border-left: 3px solid #0d6efd;
+}
+
+.set-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    flex: 1;
+}
+
+.set-meta {
+    font-size: 0.7rem;
+    color: #6c757d;
+    margin-left: 8px;
+}
+
+.set-badge {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 12px;
+    background: #dee2e6;
+    color: #495057;
+}
+
+.set-badge.public {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.set-badge.private {
+    background: #e2e3e5;
+    color: #41464b;
+}
+
+.delete-set {
+    color: #dc3545;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    padding: 0 5px;
+}
+
+.set-item:hover .delete-set {
+    opacity: 1;
+}
+
+.delete-set:hover {
+    color: #bb2d3b;
+}
+
+/* Основной контент */
+.set-info {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-left: 4px solid #0d6efd;
+}
+
+.set-name-large {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.set-meta-large {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 5px;
+}
+
+.stats-cards {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    flex: 1;
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 5px;
+}
+
+.chart-container {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+   /* max-width: 800px;  /* Ограничиваем максимальную ширину */   
+}
+
+.chart-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+#defectsChart {
+    max-height: 400px;  /* Ограничиваем высоту */
+    width: 100%;
+}
+
+.items-table {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.items-table th {
+    background: #f8f9fa;
+    padding: 12px;
+}
+
+.items-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+/* ....................................................... */
+
+.filter-panel {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.date-range-picker {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.date-range-picker input {
+    width: 150px;
+}
+
+.period-buttons {
+    display: flex;
+    gap: 8px;
+    margin-left: 15px;
+}
+
+.period-btn {
+    font-size: 0.8rem;
+    padding: 4px 12px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.items-table {
+    min-width: 800px;
+    width: 100%;
+}
+
+.items-table th, .items-table td {
+    white-space: nowrap;
+}
+
+.defect-count-cell {
+    text-align: center;
+    min-width: 80px;
+}
+
+.defect-count-badge {
+    cursor: pointer;
+    display: inline-block;
+    min-width: 50px;
+    text-align: center;
+}
+
+.total-row {
+    background: #f8f9fa;
+    font-weight: 600;
+    border-top: 2px solid #dee2e6;
+}
+
+.total-row td {
+    background: #f8f9fa;
+}
+
+/* Стили для таблицы с периодами .......................................*/
+.period-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.period-table th {
+    background: #f8f9fa;
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+}
+
+.period-table td {
+    padding: 8px;
+    text-align: center;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: middle;
+}
+
+.period-table td:first-child,
+.period-table th:first-child {
+    text-align: left;
+    font-weight: 500;
+}
+
+.period-name {
+    cursor: pointer;
+    color: #0d6efd;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+}
+
+.period-name:hover {
+    color: #0a58ca;
+}
+
+.period-date-range {
+    font-size: 0.7rem;
+    color: #6c757d;
+    display: block;
+    margin-top: 2px;
+}
+
+.period-cell {
+    min-width: 90px;
+}
+
+.defect-count-link {
+    cursor: pointer;
+    display: inline-block;
+    min-width: 45px;
+    text-align: center;
+}
+
+.filter-panel-top {
+    background: white;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: none;
+}
+
+.filter-panel-top.active {
+    display: block;
+}
+
+.period-config {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.period-config-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.period-config-group label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.period-config-group input {
+    width: 130px;
+}
+
+.period-config-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}

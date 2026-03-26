@@ -69,7 +69,7 @@ def save_comparison_set(request):
             )
             
             total_defects = 0
-            for item_key in selected_items:
+            for index, item_key in enumerate(selected_items):
                 item_type, item_id = item_key.split('_')
                 item_id = int(item_id)
                 
@@ -79,11 +79,9 @@ def save_comparison_set(request):
                 ComparisonItem.objects.create(
                     comparison_set=comparison_set,
                     item_type=item_type,
-                    item_id=item_id
+                    item_id=item_id,
+                    order=index
                 )
-            
-            # Обновляем сессию
-            request.session['selected_items'] = selected_items
             
             return JsonResponse({
                 'success': True,
@@ -105,29 +103,30 @@ def save_comparison_set(request):
 @login_required
 def load_comparison_set(request, pk):
     """Загрузка сохраненного набора"""
-    # Набор может быть либо личным пользователя, либо общим
+
     comparison_set = get_object_or_404(
         ComparisonSet.objects.filter(
-            Q(pk=pk) & (Q(user=request.user) | Q(is_public=True))
+            Q(pk=pk) & (Q(is_public=True) | Q(user=request.user))
         )
-    )
-    
+    )    
     selected_items = []
-    for item in comparison_set.items.all():
-        selected_items.append(f"{item.item_type}_{item.item_id}")
-    
-    request.session['selected_items'] = selected_items
-    
     items_data = []
-    for item in comparison_set.items.all():
+    
+    for item in comparison_set.items.all().order_by('order'):
+        item_key = f"{item.item_type}_{item.item_id}"
+        selected_items.append(item_key)
+        
         obj = item.get_item()
         if obj:
             items_data.append({
-                'key': f"{item.item_type}_{item.item_id}",
+                'key': item_key,
                 'type': item.item_type,
                 'id': item.item_id,
-                'name': str(obj)
+                'name': str(obj),
+                'order': item.order
             })
+    
+    request.session['selected_items'] = selected_items
     
     return JsonResponse({
         'success': True,
@@ -141,10 +140,15 @@ def load_comparison_set(request, pk):
 def delete_comparison_set(request, pk):
     """Удаление сохраненного набора"""
     if request.method == 'POST':
-        comparison_set = get_object_or_404(ComparisonSet, pk=pk, user=request.user)
+        # Любой авторизованный пользователь может удалить общий набор
+        # Личные наборы - только владелец
+        comparison_set = get_object_or_404(
+            ComparisonSet.objects.filter(
+                Q(pk=pk) & (Q(is_public=True) | Q(user=request.user))
+            )
+        )        
         comparison_set.delete()
-        return JsonResponse({'success': True, 'redirect_url': reverse('analytics:analytics-tree')})
-    
+        return JsonResponse({'success': True})    
     return JsonResponse({'error': 'Метод не разрешен'}, status=405)
 
 

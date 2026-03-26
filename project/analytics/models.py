@@ -30,50 +30,11 @@ class ComparisonSet(models.Model):
         return self.name
     
     def get_items_with_stats(self):
-        """Получить элементы набора с их статистикой дефектов"""
-        items_data = []
-        for item in self.items.all():
-            obj = item.get_item()
-            if obj:
-                # Считаем количество дефектов
-                if item.item_type == 'facility':
-                    defect_count = Defect.objects.filter(
-                        part__cabinet__hardware__connection__facility=obj
-                    ).count()
-                elif item.item_type == 'connection':
-                    defect_count = Defect.objects.filter(
-                        part__cabinet__hardware__connection=obj
-                    ).count()
-                elif item.item_type == 'hardware':
-                    defect_count = Defect.objects.filter(
-                        part__cabinet__hardware=obj
-                    ).count()
-                elif item.item_type == 'cabinet':
-                    defect_count = Defect.objects.filter(
-                        part__cabinet=obj
-                    ).count()
-                elif item.item_type == 'part':
-                    defect_count = Defect.objects.filter(
-                        part=obj
-                    ).count()
-                else:
-                    defect_count = 0
-                
-                items_data.append({
-                    'type': item.item_type,
-                    'type_display': item.get_item_type_display(),
-                    'id': item.item_id,
-                    'name': str(obj),
-                    'defect_count': defect_count
-                })
-        return items_data
-    
-    def get_items_with_stats(self):
-        """Получить элементы набора с их статистикой дефектов"""
+        """Получить элементы набора с их статистикой в порядке сохранения"""
         from analytics.helpers import get_defect_count, get_item_full_name
         
         items_data = []
-        for item in self.items.all():
+        for item in self.items.all().order_by('order'):
             obj = item.get_item()
             if obj:
                 defect_count = get_defect_count(item.item_type, item.item_id)
@@ -87,7 +48,6 @@ class ComparisonSet(models.Model):
                     'defect_count': defect_count
                 })
         
-        items_data.sort(key=lambda x: x['defect_count'], reverse=True)
         return items_data
 
 
@@ -109,8 +69,12 @@ class ComparisonItem(models.Model):
     )
     item_type = models.CharField(max_length=20, choices=ITEM_TYPES, verbose_name='Тип')
     item_id = models.PositiveIntegerField(verbose_name='ID элемента')
+    order = models.PositiveIntegerField(default=0, verbose_name='Порядок')
     
     class Meta:
+        ordering = ['order']
+        verbose_name = 'Элемент для сравнения'
+        verbose_name_plural = 'Элементы для сравнения'
         unique_together = ['comparison_set', 'item_type', 'item_id']
     
     def get_item(self):

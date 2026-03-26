@@ -225,11 +225,12 @@ def get_items_data_with_periods(selected_items, date_from=None, date_to=None):
 
 
 def get_items_data_with_custom_periods(selected_items, periods):
-    """Получить данные по элементам с пользовательскими периодами"""
+    """Получить данные по элементам с пользовательскими периодами - сохраняя порядок"""
     items_data = []
     totals = {key: 0 for key in periods.keys()}
     totals['all'] = 0
     
+    # Сохраняем порядок - идем в том же порядке, что и selected_items
     for item_key in selected_items:
         item_type, item_id = item_key.split('_')
         item_id = int(item_id)
@@ -254,7 +255,5 @@ def get_items_data_with_custom_periods(selected_items, periods):
             'all_count': all_count,
             'periods': period_counts,
         })
-    
-    items_data.sort(key=lambda x: x['all_count'], reverse=True)
     
     return items_data, totals
