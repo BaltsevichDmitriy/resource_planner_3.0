@@ -18,13 +18,18 @@
     <header>
         {% include 'includes/nav.html' %}
     </header>
+    
+    <!-- Вторичное меню (подразделы) -->
+    {% include 'includes/secondary_nav.html' %}
+    
     <main>
-        <div class="container-xxxl p-3 pb-5">
+        <div class="container-fluid p-3">
             {% block content %}
             <!-- Содержимое страницы -->
             {% endblock %}
         </div>
     </main>
+    
     {% include 'includes/footer.html' %}
 </body>
 

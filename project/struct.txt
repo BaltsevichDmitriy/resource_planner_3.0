@@ -1,0 +1,550 @@
+/
+├── analytics/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── admin.cpython-312.pyc
+│   │   ├── apps.cpython-312.pyc
+│   │   ├── constants.cpython-312.pyc
+│   │   ├── forms.cpython-312.pyc
+│   │   ├── helpers.cpython-312.pyc
+│   │   ├── models.cpython-312.pyc
+│   │   ├── tests.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   └── views.cpython-312.pyc
+│   ├── migrations/
+│   │   ├── __pycache__/
+│   │   │   ├── 0001_initial.cpython-312.pyc
+│   │   │   ├── 0002_alter_comparisonitem_options_and_more.cpython-312.pyc
+│   │   │   ├── 0003_comparisonset_is_public_comparisonset_updated_at.cpython-312.pyc
+│   │   │   ├── 0004_alter_comparisonitem_options_comparisonitem_order.cpython-312.pyc
+│   │   │   └── __init__.cpython-312.pyc
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_alter_comparisonitem_options_and_more.py
+│   │   ├── 0003_comparisonset_is_public_comparisonset_updated_at.py
+│   │   ├── 0004_alter_comparisonitem_options_comparisonitem_order.py
+│   │   └── __init__.py
+│   ├── static/
+│   │   └── analytics/
+│   │       ├── css/
+│   │       │   ├── analysis.css
+│   │       │   └── analytics.css
+│   │       ├── js/
+│   │       │   ├── core/
+│   │       │   │   ├── selection.js
+│   │       │   │   └── utils.js
+│   │       │   ├── modals/
+│   │       │   │   ├── analyzeModal.js
+│   │       │   │   ├── loadModal.js
+│   │       │   │   └── saveModal.js
+│   │       │   ├── pages/
+│   │       │   │   └── analysis.js
+│   │       │   └── main.js
+│   │       └── vendor/
+│   │           └── chart.js/
+│   │               └── chart.min.js
+│   ├── templates/
+│   │   └── analytics/
+│   │       ├── includes/
+│   │       │   ├── menu_li.html
+│   │       │   ├── menu_ul.html
+│   │       │   └── save_set_modal.html
+│   │       ├── analytics_analysis.html
+│   │       └── analytics_tree.html
+│   ├── templatetags/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   └── analytics_tags.cpython-312.pyc
+│   │   ├── __init__.py
+│   │   └── analytics_tags.py
+│   ├── views/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── analytics_views.cpython-312.pyc
+│   │   │   ├── selection_views.cpython-312.pyc
+│   │   │   ├── set_views.cpython-312.pyc
+│   │   │   └── tree_views.cpython-312.pyc
+│   │   ├── __init__.py
+│   │   ├── analytics_views.py
+│   │   ├── selection_views.py
+│   │   ├── set_views.py
+│   │   └── tree_views.py
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── constants.py
+│   ├── forms.py
+│   ├── helpers.py
+│   ├── mixins.py
+│   ├── models.py
+│   ├── tests.py
+│   └── urls.py
+├── api/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── serializers.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   └── views.cpython-312.pyc
+│   ├── __init__.py
+│   ├── serializers.py
+│   ├── urls.py
+│   └── views.py
+├── assets/
+│   ├── css/
+│   │   ├── base.css
+│   │   ├── bootstrap.min.css
+│   │   ├── print.css
+│   │   └── protocol.css
+│   ├── icons/
+│   │   ├── basket.svg
+│   │   ├── check.svg
+│   │   ├── dash-square.svg
+│   │   ├── floppy.svg
+│   │   ├── list.svg
+│   │   ├── pen.svg
+│   │   ├── plus-lg.svg
+│   │   ├── plus-square.svg
+│   │   ├── printer.svg
+│   │   ├── trash3.svg
+│   │   └── x.svg
+│   └── js/
+│       ├── bootstrap.bundle.min.js
+│       ├── charts.js
+│       └── htmx.min.js
+├── core/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── utils.cpython-312.pyc
+│   │   └── views.cpython-312.pyc
+│   ├── __init__.py
+│   ├── utils.py
+│   └── views.py
+├── defects/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── admin.cpython-312.pyc
+│   │   ├── apps.cpython-312.pyc
+│   │   ├── filters.cpython-312.pyc
+│   │   ├── forms.cpython-312.pyc
+│   │   ├── models.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   └── views.cpython-312.pyc
+│   ├── migrations/
+│   │   ├── __pycache__/
+│   │   │   ├── 0001_initial.cpython-312.pyc
+│   │   │   ├── 0002_defect_attachment.cpython-312.pyc
+│   │   │   ├── 0003_alter_defect_image.cpython-312.pyc
+│   │   │   ├── 0004_remove_defect_component_defect_part.cpython-312.pyc
+│   │   │   ├── 0005_alter_defect_description_alter_defect_repair.cpython-312.pyc
+│   │   │   ├── 0006_repairmethod_defect_repair_method.cpython-312.pyc
+│   │   │   └── __init__.cpython-312.pyc
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_defect_attachment.py
+│   │   ├── 0003_alter_defect_image.py
+│   │   ├── 0004_remove_defect_component_defect_part.py
+│   │   ├── 0005_alter_defect_description_alter_defect_repair.py
+│   │   ├── 0006_repairmethod_defect_repair_method.py
+│   │   └── __init__.py
+│   ├── templates/
+│   │   └── defects/
+│   │       ├── defect_confirm_delete.html
+│   │       ├── defect_detail.html
+│   │       ├── defect_filter.html
+│   │       ├── defect_form.html
+│   │       ├── defect_list.html
+│   │       ├── defect_statistics.html
+│   │       ├── defect_table.html
+│   │       └── defect_years.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── filters.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── urls.py
+│   └── views.py
+├── docs/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── admin.cpython-312.pyc
+│   │   ├── apps.cpython-312.pyc
+│   │   ├── filters.cpython-312.pyc
+│   │   ├── forms.cpython-312.pyc
+│   │   ├── models.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   ├── utils.cpython-312.pyc
+│   │   └── views.cpython-312.pyc
+│   ├── migrations/
+│   │   ├── __pycache__/
+│   │   │   ├── 0001_initial.cpython-312.pyc
+│   │   │   ├── 0002_alter_protocole2_file_5_alter_protocole2_file_6_and_more.cpython-312.pyc
+│   │   │   ├── 0003_alter_protocole2_file_1_alter_protocole2_file_10_and_more.cpython-312.pyc
+│   │   │   ├── 0004_template_protocol_file_text.cpython-312.pyc
+│   │   │   ├── 0005_delete_protocole2.cpython-312.pyc
+│   │   │   ├── 0006_float_integer.cpython-312.pyc
+│   │   │   ├── 0007_protocol_hardware.cpython-312.pyc
+│   │   │   ├── 0008_remove_protocol_connection.cpython-312.pyc
+│   │   │   └── __init__.cpython-312.pyc
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_alter_protocole2_file_5_alter_protocole2_file_6_and_more.py
+│   │   ├── 0003_alter_protocole2_file_1_alter_protocole2_file_10_and_more.py
+│   │   ├── 0004_template_protocol_file_text.py
+│   │   ├── 0005_delete_protocole2.py
+│   │   ├── 0006_float_integer.py
+│   │   ├── 0007_protocol_hardware.py
+│   │   ├── 0008_remove_protocol_connection.py
+│   │   └── __init__.py
+│   ├── templates/
+│   │   └── docs/
+│   │       ├── includes/
+│   │       │   ├── element_form.html
+│   │       │   ├── protocol_filter.html
+│   │       │   ├── protocol_row.html
+│   │       │   ├── protocol_table.html
+│   │       │   ├── protocol_years.html
+│   │       │   └── template_select.html
+│   │       ├── base_element.html
+│   │       ├── image_element.html
+│   │       ├── protocol_detail.html
+│   │       ├── protocol_form.html
+│   │       ├── protocol_list.html
+│   │       └── text_element.html
+│   ├── templatetags/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── char_element.cpython-312.pyc
+│   │   │   ├── float_element.cpython-312.pyc
+│   │   │   ├── image_element.cpython-312.pyc
+│   │   │   ├── integer_element.cpython-312.pyc
+│   │   │   └── text_element.cpython-312.pyc
+│   │   ├── __init__.py
+│   │   ├── char_element.py
+│   │   ├── float_element.py
+│   │   ├── image_element.py
+│   │   ├── integer_element.py
+│   │   └── text_element.py
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── filters.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── urls.py
+│   ├── utils.py
+│   └── views.py
+├── hardware/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── admin.cpython-312.pyc
+│   │   ├── apps.cpython-312.pyc
+│   │   ├── filters.cpython-312.pyc
+│   │   ├── forms.cpython-312.pyc
+│   │   ├── models.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   └── views.cpython-312.pyc
+│   ├── migrations/
+│   │   ├── __pycache__/
+│   │   │   ├── 0001_initial.cpython-312.pyc
+│   │   │   ├── 0002_group_alter_hardware_connection_hardware_group.cpython-312.pyc
+│   │   │   ├── 0003_remove_group_abbreviation_and_more.cpython-312.pyc
+│   │   │   ├── 0004_remove_cabinet_manufacturer_and_more.cpython-312.pyc
+│   │   │   ├── 0005_manufacturer_cabinet_manufacturer.cpython-312.pyc
+│   │   │   ├── 0006_alter_component_options_remove_component_cabinet_and_more.cpython-312.pyc
+│   │   │   ├── 0007_part_part_name_cabinet_uniquetogether.cpython-312.pyc
+│   │   │   ├── 0008_alter_component_name.cpython-312.pyc
+│   │   │   ├── 0009_alter_component_name_and_more.cpython-312.pyc
+│   │   │   ├── 0010_alter_component_options.cpython-312.pyc
+│   │   │   ├── 0011_alter_componentdesign_options_and_more.cpython-312.pyc
+│   │   │   ├── 0012_delete_componentrepairmethod.cpython-312.pyc
+│   │   │   ├── 0013_part_comment.cpython-312.pyc
+│   │   │   ├── 0014_alter_part_comment.cpython-312.pyc
+│   │   │   ├── 0015_hardware_abbreviation.cpython-312.pyc
+│   │   │   ├── 0016_component_article_nom.cpython-312.pyc
+│   │   │   ├── 0017_recoverymethod.cpython-312.pyc
+│   │   │   ├── 0018_part_appointment_part_recovery_method.cpython-312.pyc
+│   │   │   ├── 0019_remove_part_appointment.cpython-312.pyc
+│   │   │   ├── 0020_remove_part_recovery_method_and_more.cpython-312.pyc
+│   │   │   ├── 0021_component_appointment.cpython-312.pyc
+│   │   │   ├── 0022_cabinet_location.cpython-312.pyc
+│   │   │   ├── 0023_cabinet_name_ptc.cpython-312.pyc
+│   │   │   └── __init__.cpython-312.pyc
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_group_alter_hardware_connection_hardware_group.py
+│   │   ├── 0003_remove_group_abbreviation_and_more.py
+│   │   ├── 0004_remove_cabinet_manufacturer_and_more.py
+│   │   ├── 0005_manufacturer_cabinet_manufacturer.py
+│   │   ├── 0006_alter_component_options_remove_component_cabinet_and_more.py
+│   │   ├── 0007_part_part_name_cabinet_uniquetogether.py
+│   │   ├── 0008_alter_component_name.py
+│   │   ├── 0009_alter_component_name_and_more.py
+│   │   ├── 0010_alter_component_options.py
+│   │   ├── 0011_alter_componentdesign_options_and_more.py
+│   │   ├── 0012_delete_componentrepairmethod.py
+│   │   ├── 0013_part_comment.py
+│   │   ├── 0014_alter_part_comment.py
+│   │   ├── 0015_hardware_abbreviation.py
+│   │   ├── 0016_component_article_nom.py
+│   │   ├── 0017_recoverymethod.py
+│   │   ├── 0018_part_appointment_part_recovery_method.py
+│   │   ├── 0019_remove_part_appointment.py
+│   │   ├── 0020_remove_part_recovery_method_and_more.py
+│   │   ├── 0021_component_appointment.py
+│   │   ├── 0022_cabinet_location.py
+│   │   ├── 0023_cabinet_name_ptc.py
+│   │   └── __init__.py
+│   ├── templates/
+│   │   └── hardware/
+│   │       ├── includes/
+│   │       │   ├── cabinet_content.html
+│   │       │   ├── cabinet_inline.html
+│   │       │   ├── cabinet_select.html
+│   │       │   ├── component_create_success_modal.html
+│   │       │   ├── component_filter.html
+│   │       │   ├── component_form_modal.html
+│   │       │   ├── component_select.html
+│   │       │   ├── component_table.html
+│   │       │   ├── connection_content.html
+│   │       │   ├── connection_inline.html
+│   │       │   ├── connection_select.html
+│   │       │   ├── facility_content.html
+│   │       │   ├── facility_select.html
+│   │       │   ├── group_select.html
+│   │       │   ├── hardware_content.html
+│   │       │   ├── hardware_inline.html
+│   │       │   ├── hardware_select.html
+│   │       │   ├── hardware_tree.html
+│   │       │   ├── manufacturer_input.html
+│   │       │   ├── manufacturer_options.html
+│   │       │   ├── manufacturer_select.html
+│   │       │   ├── menu_li.html
+│   │       │   ├── menu_ul.html
+│   │       │   ├── part_content.html
+│   │       │   ├── part_create_success_modal.html
+│   │       │   ├── part_form_modal.html
+│   │       │   ├── part_inline.html
+│   │       │   └── part_select.html
+│   │       ├── cabinet_detail.html
+│   │       ├── cabinet_form.html
+│   │       ├── component_confirm_delete.html
+│   │       ├── component_detail.html
+│   │       ├── component_form.html
+│   │       ├── component_list.html
+│   │       ├── connection_detail.html
+│   │       ├── facility_detail.html
+│   │       ├── hardware_detail.html
+│   │       ├── hardware_list.html
+│   │       ├── part_detail.html
+│   │       └── part_form.html
+│   ├── templatetags/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   └── model_name.cpython-312.pyc
+│   │   ├── __init__.py
+│   │   └── model_name.py
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── filters.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── urls.py
+│   └── views.py
+├── project/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   └── wsgi.cpython-312.pyc
+│   ├── settings/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── dev.cpython-312.pyc
+│   │   │   └── prod.cpython-312.pyc
+│   │   ├── __init__.py
+│   │   ├── _base.py
+│   │   ├── dev.py
+│   │   ├── prod.py
+│   │   └── test.py
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── urls.py
+│   └── wsgi.py
+├── staff/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── admin.cpython-312.pyc
+│   │   ├── apps.cpython-312.pyc
+│   │   ├── models.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   └── views.cpython-312.pyc
+│   ├── migrations/
+│   │   ├── __pycache__/
+│   │   │   ├── 0001_initial.cpython-312.pyc
+│   │   │   ├── 0002_position_employee_position.cpython-312.pyc
+│   │   │   ├── 0003_alter_employee_options.cpython-312.pyc
+│   │   │   └── __init__.cpython-312.pyc
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_position_employee_position.py
+│   │   ├── 0003_alter_employee_options.py
+│   │   └── __init__.py
+│   ├── templates/
+│   │   └── staff/
+│   │       └── dept_select.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── urls.py
+│   └── views.py
+├── templates/
+│   ├── errors/
+│   │   ├── 400.html
+│   │   ├── 403.html
+│   │   ├── 404.html
+│   │   └── 500.html
+│   ├── includes/
+│   │   ├── back.html
+│   │   ├── footer.html
+│   │   ├── form.html
+│   │   ├── menu.html
+│   │   ├── nav.html
+│   │   ├── new_window_link.html
+│   │   └── paginator.html
+│   ├── registration/
+│   │   ├── logged_out.html
+│   │   ├── login.html
+│   │   ├── password_change_done.html
+│   │   ├── password_change_form.html
+│   │   ├── password_reset_complete.html
+│   │   ├── password_reset_confirm.html
+│   │   ├── password_reset_done.html
+│   │   └── password_reset_form.html
+│   ├── base.html
+│   └── index.html
+├── tests/
+│   ├── docs/
+│   │   ├── __init__.py
+│   │   ├── test_file.py
+│   │   ├── test_float.py
+│   │   ├── test_integer.py
+│   │   ├── test_protocol.py
+│   │   ├── test_template.py
+│   │   └── test_text.py
+│   ├── fixtures/
+│   │   ├── __init__.py
+│   │   ├── fixture_defects.py
+│   │   ├── fixture_docs.py
+│   │   ├── fixture_hardware.py
+│   │   ├── fixture_staff.py
+│   │   ├── fixture_user.py
+│   │   └── fixture_warehouse.py
+│   ├── hardware/
+│   │   ├── __init__.py
+│   │   ├── test_cabinet.py
+│   │   ├── test_component.py
+│   │   ├── test_connection.py
+│   │   ├── test_facility.py
+│   │   ├── test_group.py
+│   │   ├── test_hardware.py
+│   │   ├── test_manufacturer.py
+│   │   └── test_part.py
+│   ├── warehouse/
+│   │   ├── __init__.py
+│   │   ├── test_component_storage.py
+│   │   ├── test_instrument.py
+│   │   ├── test_material.py
+│   │   ├── test_material_storage.py
+│   │   └── test_storage.py
+│   ├── __init__.py
+│   ├── common.py
+│   ├── conftest.py
+│   ├── test_defects.py
+│   ├── test_errors.py
+│   └── test_staff.py
+├── warehouse/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── admin.cpython-312.pyc
+│   │   ├── apps.cpython-312.pyc
+│   │   ├── filters.cpython-312.pyc
+│   │   ├── forms.cpython-312.pyc
+│   │   ├── models.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   ├── utils.cpython-312.pyc
+│   │   └── views.cpython-312.pyc
+│   ├── migrations/
+│   │   ├── __pycache__/
+│   │   │   ├── 0001_initial.cpython-312.pyc
+│   │   │   ├── 0002_alter_materialstorage_amount.cpython-312.pyc
+│   │   │   ├── 0003_alter_materialstorage_material_and_more.cpython-312.pyc
+│   │   │   ├── 0004_componentstorage.cpython-312.pyc
+│   │   │   ├── 0005_storage_owner.cpython-312.pyc
+│   │   │   ├── 0006_remove_componentstorage_owner_and_more.cpython-312.pyc
+│   │   │   ├── 0007_instrument_last_verification_and_more.cpython-312.pyc
+│   │   │   ├── 0008_instrument_type_alter_instrument_verification_period.cpython-312.pyc
+│   │   │   └── __init__.cpython-312.pyc
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_alter_materialstorage_amount.py
+│   │   ├── 0003_alter_materialstorage_material_and_more.py
+│   │   ├── 0004_componentstorage.py
+│   │   ├── 0005_storage_owner.py
+│   │   ├── 0006_remove_componentstorage_owner_and_more.py
+│   │   ├── 0007_instrument_last_verification_and_more.py
+│   │   ├── 0008_instrument_type_alter_instrument_verification_period.py
+│   │   └── __init__.py
+│   ├── templates/
+│   │   └── warehouse/
+│   │       ├── includes/
+│   │       │   ├── instrument_filter.html
+│   │       │   ├── instrument_inline_form.html
+│   │       │   ├── instrument_row.html
+│   │       │   ├── instrument_table.html
+│   │       │   ├── material_create_success_modal.html
+│   │       │   ├── material_filter.html
+│   │       │   ├── material_form_modal.html
+│   │       │   ├── material_inline_form.html
+│   │       │   ├── material_row.html
+│   │       │   ├── material_select.html
+│   │       │   ├── material_table.html
+│   │       │   ├── qrcode_link.html
+│   │       │   ├── storage_content.html
+│   │       │   ├── storage_li.html
+│   │       │   ├── storage_name.html
+│   │       │   ├── storage_tree.html
+│   │       │   └── storage_update_success.html
+│   │       ├── componentstorage_detail.html
+│   │       ├── componentstorage_form.html
+│   │       ├── instrument_confirm_delete.html
+│   │       ├── instrument_detail.html
+│   │       ├── instrument_form.html
+│   │       ├── instrument_list.html
+│   │       ├── material_confirm_delete.html
+│   │       ├── material_detail.html
+│   │       ├── material_form.html
+│   │       ├── material_list.html
+│   │       ├── materialstorage_detail.html
+│   │       ├── materialstorage_form.html
+│   │       ├── storage-qrcode.html
+│   │       ├── storage_confirm_delete.html
+│   │       ├── storage_detail.html
+│   │       ├── storage_form.html
+│   │       └── storage_list.html
+│   ├── templatetags/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   └── addclass.cpython-312.pyc
+│   │   ├── __init__.py
+│   │   └── addclass.py
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── filters.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── urls.py
+│   ├── utils.py
+│   └── views.py
+├── .env
+├── db.sqlite3
+├── manage.py
+├── struct.txt
+└── tree_structure.py

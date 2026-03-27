@@ -1,49 +1,68 @@
 <nav class="navbar navbar-expand-sm bg-dark navbar-dark">
   <div class="container-fluid">
     <a class="navbar-brand" href="{% url 'index' %}">{{ config.SITE_NAME }}</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
       <span class="navbar-toggler-icon"></span>
     </button>
-      <div class="navbar-collapse collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="{% url 'hardware:hardware-list' %}">Оборудование</a></li>
+    <div class="navbar-collapse collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto">
+        <!-- Оборудование -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.app_name == 'hardware' %}active-section{% endif %}" 
+             href="{% url 'hardware:hardware-list' %}">
+            Оборудование
+          </a>
+        </li>
+        <!-- Склад -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.app_name == 'warehouse' %}active-section{% endif %}" 
+             href="{% url 'warehouse:storage-list' %}">
+            Склад
+          </a>
+        </li>
+        <!-- Дефекты -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.app_name == 'defects' %}active-section{% endif %}" 
+             href="{% url 'defects:defect-list' %}">
+            Дефекты
+          </a>
+        </li>
+        <!-- Документы -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.app_name == 'docs' %}active-section{% endif %}" 
+             href="{% url 'docs:protocol-list' %}">
+            Документы
+          </a>
+        </li>
+        <!-- Аналитика -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.app_name == 'analytics' %}active-section{% endif %}" 
+             href="{% url 'analytics:analytics-tree' %}">
+            Аналитика
+          </a>
+        </li>
+      </ul>
+      <ul class="navbar-nav">
+        {% if user.is_authenticated %}
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Склад</a>
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="{% url 'warehouse:storage-list' %}">Места хранения</a></li>
-              <li><a class="dropdown-item" href="{% url 'hardware:component-list' %}">Запчасти</a></li>
-              <li><a class="dropdown-item" href="{% url 'warehouse:material-list' %}">Материалы</a></li>
-              <li><a class="dropdown-item" href="{% url 'warehouse:instrument-list' %}">Инструменты</a></li>
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              {{ user.get_full_name|default:user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'password_change' %}">Изменить пароль</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button class="dropdown-item" type="submit">Выйти</button>
+                </form>
+              </li>
             </ul>
           </li>
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Дефекты</a>
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="{% url 'defects:defect-list' %}">Журнал</a></li>
-              <li><a class="dropdown-item" href="{% url 'defects:defect-statistics' %}">Статистика</a></li>
-            </ul>
-          </li>
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Документы</a>
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="{% url 'docs:protocol-list' %}">Протоколы ТО</a></li>
-            </ul>
-          </li>
-        </ul>
-        <ul class="navbar-nav">
-          {% if user.is_authenticated %}
-            <span class="navbar-text">Пользователь: <span style="color:#eee;">{{ user.username }}</span></span>
-            <li class="nav-item"><a class="nav-link" href="{% url 'password_change' %}"> Изменить пароль</a></li>
-            <li class="nav-item">
-              <form id="logout-form" method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button class="nav-link" type="submit">Выйти</button>
-              </form>
-            </li>
-          {% else %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'login' %}?next={{ request.path }}"> Войти</a></li>
-          {% endif %}
-        </ul>
-      </div>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}?next={{ request.path }}">Войти</a></li>
+        {% endif %}
+      </ul>
+    </div>
   </div>
-  </nav>
+</nav>

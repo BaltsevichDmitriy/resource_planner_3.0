@@ -82,3 +82,23 @@ document.addEventListener('DOMContentLoaded', () => {
         loadSelectedItemsNames();
     }
 });
+
+function adjustPanelPosition() {
+    const panel = document.querySelector('.selected-items-panel');
+    const mainNav = document.querySelector('.navbar');
+    const secondaryNav = document.querySelector('.secondary-nav');
+    
+    let topOffset = mainNav ? mainNav.offsetHeight : 0;
+    if (secondaryNav && secondaryNav.style.display !== 'none') {
+        topOffset += secondaryNav.offsetHeight;
+    }
+    
+    if (panel) {
+        panel.style.top = topOffset + 'px';
+        panel.style.height = `calc(100vh - ${topOffset}px)`;
+    }
+}
+
+// Вызываем при загрузке и при изменении размера окна
+document.addEventListener('DOMContentLoaded', adjustPanelPosition);
+window.addEventListener('resize', adjustPanelPosition);

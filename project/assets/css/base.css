@@ -1,17 +1,164 @@
+/* ========== ОСНОВНЫЕ СТИЛИ ========== */
+main {
+    padding: 24px;
+    background: #f8fafc;
+    min-height: calc(100vh - 56px);
+}
+
+/* ========== ГОРИЗОНТАЛЬНОЕ МЕНЮ ========== */
+.navbar {
+    margin-bottom: 0 !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.navbar .navbar-nav .nav-link {
+    padding: 12px 20px;
+    color: rgba(255,255,255,0.8);
+    transition: all 0.2s;
+}
+
+.navbar .navbar-nav .nav-link:hover {
+    color: white;
+}
+
+/* Активная кнопка раздела - сливается с вторичным меню */
+.navbar .active-section {
+    background-color: #f8f9fa !important;
+    color: #0d6efd !important;
+    font-weight: 600;
+    border-radius: 8px 8px 0 0;
+    margin-bottom: -1px;
+    padding-bottom: 13px;
+    position: relative;
+    z-index: 5;
+}
+
+.navbar .active-section::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background-color: #f8f9fa;
+    z-index: 6;
+}
+
+/* Меню пользователя в навбаре */
+.navbar .dropdown-menu {
+    z-index: 1100 !important;
+    position: absolute;
+}
+
+.breadcrumb {
+    margin-top: -21px;
+    margin-bottom: 20px;
+    padding-top: 0;
+}
+
+.secondary-nav {
+    background: #f8f9fa;
+    border-top: none !important;
+    border-bottom: 1px solid #e9ecef;
+    padding: 8px 0;
+    margin-top: -3px;
+    position: relative;
+    z-index: 1;
+}
+
+.secondary-nav .container-fluid {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+}
+
+.secondary-nav .nav-pills {
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.secondary-nav .nav-pills .nav-link {
+    color: #495057;
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.secondary-nav .nav-pills .nav-link .menu-icon {
+    font-size: 1rem;
+}
+
+.secondary-nav .nav-pills .nav-link:hover {
+    background-color: #e9ecef;
+    color: #212529;
+}
+
+.secondary-nav .nav-pills .nav-link.active {
+    background-color: #0d6efd;
+    color: white;
+}
+
+/* ========== ОТСТУПЫ ДЛЯ КНОПОК ========== */
+a.btn, button.btn {
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+a.btn:last-child, button.btn:last-child {
+    margin-right: 0;
+}
+
+.btn-group {
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.modal-footer .btn {
+    margin-bottom: 0;
+}
+
+/* ========== АДАПТИВНОСТЬ ========== */
+@media (max-width: 768px) {
+    main {
+        padding: 16px;
+    }
+    
+    .secondary-nav .container-fluid {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+    
+    .secondary-nav .nav-pills .nav-link {
+        padding: 4px 12px;
+        font-size: 0.8rem;
+    }
+    
+    .navbar .active-section {
+        padding-bottom: 11px;
+    }
+}
+
 @media (min-width: 1600px) {
-    .container-xxxl{
-        width:1500px;
+    .container-xxxl {
+        width: 1500px;
         margin: 0 auto;
     }
 }
 
 @media (min-width: 1920px) {
-    .container-xxxxl{
-        width:1740px;
+    .container-xxxxl {
+        width: 1740px;
         margin: 0 auto;
     }
 }
 
+/* ========== СТИЛИ ДЛЯ ТАБЛИЦ ========== */
 div.htmx-swapping div {
     opacity: 0;
     transition: opacity 1s ease-out;
@@ -24,6 +171,7 @@ div.htmx-swapping div {
 
 .cnt-table-header {
     display: table-header-group;
+    font-weight: bold;
 }
 
 .cnt-table-group {
@@ -37,10 +185,6 @@ div.htmx-swapping div {
 .cnt-table-row {
     display: table-row;
     min-height: 40px;
-}
-
-.cnt-table-header {
-    font-weight: bold;
 }
 
 .cnt-table-row:hover {
@@ -57,28 +201,29 @@ div.htmx-swapping div {
     border: none;
 }
 
+/* ========== СТИЛИ ДЛЯ ДЕРЕВА ========== */
 .tree-menu {
     list-style-type: none;
     padding-left: 1.25rem;
 }
 
 .tree-menu__item {
-  display: none;
+    display: none;
 }
 
 .tree-menu__item + .tree-menu__label {
-  position: relative;
-  cursor: pointer;
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  background: url('/static/icons/plus-square.svg') no-repeat center center;
-  background-size: contain;
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background: url('/static/icons/plus-square.svg') no-repeat center center;
+    background-size: contain;
 }
 
 .tree-menu__item:checked + .tree-menu__label {
-  background: url('/static/icons/dash-square.svg') no-repeat center center;
-  background-size: contain;
+    background: url('/static/icons/dash-square.svg') no-repeat center center;
+    background-size: contain;
 }
 
 .tree-menu__item ~ .tree-menu {
@@ -98,26 +243,23 @@ div.htmx-swapping div {
 }
 
 .tree-menu__switch {
-  display: none;
+    display: none;
 }
 
 .tree-menu__switch + .tree-menu__label {
-  position: relative;
-  cursor: pointer;
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  opacity: 0.7;
-  background: url('/static/icons/x.svg') no-repeat center center;
-  background-size: contain;
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    opacity: 0.7;
+    background: url('/static/icons/x.svg') no-repeat center center;
+    background-size: contain;
 }
 
 .tree-menu__switch:checked + .tree-menu__label {
-  width: 24px;
-  height: 24px;
-  background: url('/static/icons/list.svg') no-repeat center center;
-  background-size: contain;
+    width: 24px;
+    height: 24px;
+    background: url('/static/icons/list.svg') no-repeat center center;
+    background-size: contain;
 }
-
-
-
