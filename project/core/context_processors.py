@@ -10,7 +10,7 @@ def secondary_menu(request):
     # Раздел Оборудование
     if app_name == 'hardware' or path.startswith('/hardware/'):
         secondary_menu = [
-            {'name': 'Объекты', 'url': '/hardware/', 'icon': '🏭', 'active': path == '/hardware/'},
+            {'name': 'Объекты', 'url': '/hardware/hardware/', 'icon': '🏭', 'active': path == '/hardware/'},
             {'name': 'Запчасти', 'url': '/hardware/components/', 'icon': '🔩', 'active': '/components/' in path},
         ]
     
@@ -39,7 +39,7 @@ def secondary_menu(request):
     elif app_name == 'analytics' or path.startswith('/analytics/'):
         secondary_menu = [
             {'name': 'Конструктор', 'url': '/analytics/', 'icon': '🔧', 'active': path == '/analytics/'},
-            {'name': 'Мои наборы', 'url': '/analytics/sets/', 'icon': '📁', 'active': path == '/analytics/sets/'},
+            {'name': 'Мои наборы', 'url': '/analytics/analysis/', 'icon': '📁', 'active': path == '/analytics/analysis/'},
         ]
         if '/analysis/' in path:
             secondary_menu.insert(0, {'name': '← Назад', 'url': '/analytics/', 'icon': '↩️', 'active': False})
