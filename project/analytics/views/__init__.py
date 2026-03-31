@@ -15,3 +15,8 @@ from analytics.views.set_views import (
     load_comparison_set, delete_comparison_set,
     comparison_sets_list
 )
+
+from analytics.views.selection_views import (
+    add_to_selection, remove_from_selection,
+    clear_selection, analyze_selection, get_item_name, get_item_defects, item_defects_view
+)

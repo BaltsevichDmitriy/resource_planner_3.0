@@ -1,0 +1,78 @@
+<div class="item-defects-container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>{{ item_name }}</h3>
+        <div class="badge bg-primary">{{ defect_count }} дефектов</div>
+    </div>
+    
+    <!-- Фильтр по году -->
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span class="small text-muted">Год:</span>
+                <div class="d-flex flex-wrap gap-1">
+                    {% for year in years %}
+                    <a href="{% url 'analytics:item-defects-view' %}?type={{ item_type }}&id={{ item_id }}&year={{ year }}"
+                       class="btn btn-sm {% if year|stringformat:'s' == selected_year %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                       hx-get="{% url 'analytics:item-defects-view' %}?type={{ item_type }}&id={{ item_id }}&year={{ year }}"
+                       hx-target="#content"
+                       hx-swap="innerHTML">
+                        {{ year }}
+                    </a>
+                    {% endfor %}
+                    <a href="{% url 'analytics:item-defects-view' %}?type={{ item_type }}&id={{ item_id }}"
+                       class="btn btn-sm {% if not selected_year %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                       hx-get="{% url 'analytics:item-defects-view' %}?type={{ item_type }}&id={{ item_id }}"
+                       hx-target="#content"
+                       hx-swap="innerHTML">
+                        Все годы
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Список дефектов -->
+    {% if defects %}
+    <div class="table-responsive">
+        <table class="table table-sm table-hover">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th style="min-width: 300px;">Описание</th>
+                    <th>Обнаружил</th>
+                    <th>Статус</th>
+                    <th></th>
+                </thead>
+            <tbody>
+                {% for defect in defects %}
+                <tr style="cursor: pointer;" onclick="window.location.href='{% url 'defects:defect-detail' defect.id %}'">
+                    <td>{{ defect.date|date:"d.m.Y" }}</td>
+                    <td>
+                        <div style="max-width: 400px; word-wrap: break-word; white-space: normal;">
+                            {{ defect.description|truncatechars:150 }}
+                        </div>
+                    </td>
+                    <td>{{ defect.employee }}</td>
+                    <td>
+                        {% if defect.repair_date %}
+                            <span class="badge bg-success">Устранен {{ defect.repair_date|date:"d.m.Y" }}</span>
+                        {% else %}
+                            <span class="badge bg-danger">Не устранен</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'defects:defect-detail' defect.id %}" class="btn btn-sm btn-outline-secondary" onclick="event.stopPropagation();">
+                            Подробнее
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center py-5">
+        <p class="mb-0">Нет дефектов за выбранный период</p>
+    </div>
+    {% endif %}
+</div>

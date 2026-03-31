@@ -4,15 +4,16 @@ from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.utils.timezone import localtime
+from django.shortcuts import render, get_object_or_404
+from django.urls import reverse
+from django.utils import timezone
+from datetime import datetime, timedelta
 
 from hardware.models import Facility, Connection, Hardware, Cabinet, Part
 from defects.models import Defect
 from analytics.helpers import get_defect_count, get_item_full_name
 from analytics.constants import TYPE_DISPLAY
-
 from analytics.models import ComparisonSet, ComparisonItem
-from django.urls import reverse
-from django.utils import timezone
 from analytics.helpers import format_datetime
 
 
@@ -182,3 +183,81 @@ def get_item_defects(request):
         
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=404)
+    
+
+@login_required
+def item_defects_view(request):
+    """Отображение дефектов элемента в центральной области"""
+    item_type = request.GET.get('type')
+    item_id = request.GET.get('id')
+    year = request.GET.get('year')
+    
+    if not item_type or not item_id:
+        return render(request, 'analytics/includes/empty_content.html')
+    
+    try:
+        item_id = int(item_id)
+        
+        # Получаем название элемента
+        name = get_item_full_name(item_type, item_id)
+        
+        # Получаем дефекты
+        if item_type == 'facility':
+            defects = Defect.objects.filter(
+                part__cabinet__hardware__connection__facility_id=item_id
+            )
+        elif item_type == 'connection':
+            defects = Defect.objects.filter(
+                part__cabinet__hardware__connection_id=item_id
+            )
+        elif item_type == 'hardware':
+            defects = Defect.objects.filter(
+                part__cabinet__hardware_id=item_id
+            )
+        elif item_type == 'cabinet':
+            defects = Defect.objects.filter(
+                part__cabinet_id=item_id
+            )
+        elif item_type == 'part':
+            defects = Defect.objects.filter(
+                part_id=item_id
+            )
+        else:
+            return render(request, 'analytics/includes/empty_content.html')
+        
+        # Получаем доступные годы
+        years = defects.dates('date', 'year').values_list('date__year', flat=True).distinct().order_by('-date__year')
+        
+        # Фильтр по году
+        date_from = None
+        date_to = None
+        selected_year = None
+        
+        if year:
+            try:
+                selected_year = int(year)
+                date_from = f"{selected_year}-01-01"
+                date_to = f"{selected_year}-12-31"
+                defects = defects.filter(date__year=selected_year)
+            except ValueError:
+                pass
+        
+        defects = defects.select_related(
+            'part__cabinet__hardware__connection__facility',
+            'employee'
+        ).order_by('-date')
+        
+        context = {
+            'item_name': name,
+            'item_type': item_type,
+            'item_id': item_id,
+            'defects': defects,
+            'defect_count': defects.count(),
+            'years': years,
+            'selected_year': selected_year,
+        }
+        
+        return render(request, 'analytics/includes/item_defects_content.html', context)
+        
+    except Exception as e:
+        return render(request, 'analytics/includes/empty_content.html', {'error': str(e)})

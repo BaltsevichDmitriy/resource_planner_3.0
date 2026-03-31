@@ -109,3 +109,22 @@
     max-height: 500px;
     overflow-y: auto;
 }
+
+
+/* Контейнер для контента с учетом правой панели */
+#content {
+    margin-right: 340px;
+}
+
+/* Для страницы без правой панели */
+#content.full-width {
+    margin-right: 0;
+}
+
+/* Описание дефекта с переносом строк */
+.defect-description {
+    max-width: 400px;
+    word-wrap: break-word;
+    white-space: normal;
+    line-height: 1.4;
+}

@@ -8,6 +8,7 @@ urlpatterns = [
     path('analysis/', views.AnalyticsAnalysisView.as_view(), name='analysis'),
     path('analysis/<int:set_id>/', views.AnalyticsAnalysisView.as_view(), name='analysis'),
     path('selection/item-defects/', views.get_item_defects, name='item-defects'),
+    path('item-defects-view/', views.item_defects_view, name='item-defects-view'),
     
     # URL для дерева
     path('facility/<int:pk>/ul/', views.FacilityUlView.as_view(), name='facility-ul'),

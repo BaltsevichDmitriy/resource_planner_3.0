@@ -1,20 +1,39 @@
-/* ========== ОСНОВНЫЕ СТИЛИ ========== */
+/* ========== ОСНОВНЫЕ СТИЛИ ==========
 main {
     padding: 24px;
     background: #f8fafc;
     min-height: calc(100vh - 56px);
+} */
+main {
+    padding: 24px;
+    background: #f8fafc;
+    flex: 1;  /* Растягивается на доступное пространство */
 }
 
-/* ========== ГОРИЗОНТАЛЬНОЕ МЕНЮ ========== */
-.navbar {
-    margin-bottom: 0 !important;
-    border-bottom: none !important;
-    box-shadow: none !important;
-    outline: none !important;
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
+
+html, body {
+    overflow-x: hidden;
+    height: 100%;
+}
+/* Главное меню */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #212529 !important;
+    margin-bottom: 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
 
 .navbar .navbar-nav .nav-link {
-    padding: 12px 20px;
+    padding-left: 20px;
+    padding-right: 20px;
     color: rgba(255,255,255,0.8);
     transition: all 0.2s;
 }
@@ -23,49 +42,34 @@ main {
     color: white;
 }
 
-/* Активная кнопка раздела - сливается с вторичным меню */
+/* Активная кнопка раздела */
 .navbar .active-section {
     background-color: #f8f9fa !important;
     color: #0d6efd !important;
     font-weight: 600;
     border-radius: 8px 8px 0 0;
-    margin-bottom: -1px;
-    padding-bottom: 13px;
     position: relative;
-    z-index: 5;
+    /* Увеличиваем кнопку, чтобы она перекрывала границу */
+    margin-bottom: -7px;
+    padding-bottom: 15px;
+    z-index: 10;
+    /* Тень, чтобы скрыть возможные артефакты */
+    box-shadow: 0 2px 0 #f8f9fa;
 }
 
 .navbar .active-section::after {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    left: 0;
-    right: 0;
-    height: 5px;
-    background-color: #f8f9fa;
-    z-index: 6;
+    display: none;
 }
 
-/* Меню пользователя в навбаре */
-.navbar .dropdown-menu {
-    z-index: 1100 !important;
-    position: absolute;
-}
-
-.breadcrumb {
-    margin-top: -21px;
-    margin-bottom: 20px;
-    padding-top: 0;
-}
-
+/* Вторичное меню - фиксированное */
 .secondary-nav {
+    position: sticky;
+    top: 56px;
+    z-index: 99;
     background: #f8f9fa;
-    border-top: none !important;
     border-bottom: 1px solid #e9ecef;
     padding: 8px 0;
-    margin-top: -3px;
-    position: relative;
-    z-index: 1;
+    margin-top: 0;
 }
 
 .secondary-nav .container-fluid {
@@ -104,6 +108,19 @@ main {
     color: white;
 }
 
+/* Меню пользователя */
+.navbar .dropdown-menu {
+    z-index: 1100 !important;
+    position: absolute;
+}
+
+/* Хлебные крошки */
+.breadcrumb {
+    margin-top: -21px;
+    margin-bottom: 20px;
+    padding-top: 0;
+}
+
 /* ========== ОТСТУПЫ ДЛЯ КНОПОК ========== */
 a.btn, button.btn {
     margin-right: 8px;
@@ -129,6 +146,10 @@ a.btn:last-child, button.btn:last-child {
         padding: 16px;
     }
     
+    .secondary-nav {
+        top: 56px;
+    }
+    
     .secondary-nav .container-fluid {
         padding-left: 16px !important;
         padding-right: 16px !important;
@@ -141,20 +162,6 @@ a.btn:last-child, button.btn:last-child {
     
     .navbar .active-section {
         padding-bottom: 11px;
-    }
-}
-
-@media (min-width: 1600px) {
-    .container-xxxl {
-        width: 1500px;
-        margin: 0 auto;
-    }
-}
-
-@media (min-width: 1920px) {
-    .container-xxxxl {
-        width: 1740px;
-        margin: 0 auto;
     }
 }
 
@@ -262,4 +269,12 @@ div.htmx-swapping div {
     height: 24px;
     background: url('/static/icons/list.svg') no-repeat center center;
     background-size: contain;
+}
+
+footer {
+    margin-top: auto;
+    background: #f8f9fa;
+    padding: 20px;
+    text-align: center;
+    border-top: 1px solid #e9ecef;
 }
