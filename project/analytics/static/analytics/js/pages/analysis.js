@@ -54,6 +54,19 @@ function initChart(items) {
                             return `Тип: ${item.type_display || item.type}`;
                         }
                     }
+                },
+                // Включаем отображение значений на столбцах
+                datalabels: {
+                    anchor: 'end',
+                    align: 'top',
+                    color: '#000000',
+                    font: {
+                        weight: 'bold',
+                        size: 14
+                    },
+                    formatter: function(value, context) {
+                        return value > 0 ? value : '';
+                    }
                 }
             },
             scales: {
@@ -66,7 +79,8 @@ function initChart(items) {
                     ticks: { maxRotation: 45, minRotation: 45 }
                 }
             }
-        }
+        },
+        plugins: [ChartDataLabels]  // Регистрируем плагин
     });
 }
 
@@ -83,11 +97,9 @@ function updateChartByPeriod(periodKey) {
     let label;
     
     if (periodKey === 'all') {
-        // Для колонки "Всего" используем all_count
         data = items.map(item => item.all_count || 0);
         label = 'Всего дефектов';
     } else {
-        // Для периодов используем periods[periodKey]
         data = items.map(item => item.periods[periodKey] || 0);
         label = window.periodsData[periodKey]?.name || periodKey;
     }

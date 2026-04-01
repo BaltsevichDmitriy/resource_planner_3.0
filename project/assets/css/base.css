@@ -1,32 +1,27 @@
-/* ========== ОСНОВНЫЕ СТИЛИ ==========
-main {
-    padding: 24px;
-    background: #f8fafc;
-    min-height: calc(100vh - 56px);
-} */
-main {
-    padding: 24px;
-    background: #f8fafc;
-    flex: 1;  /* Растягивается на доступное пространство */
-}
-
+/* ========== ОСНОВНЫЕ СТИЛИ ==========*/
 body {
+    padding-top: 104px;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
 }
 
-html, body {
-    overflow-x: hidden;
-    height: 100%;
+main {
+    padding-left: 34px;
+    padding-right: 24px;
+    flex: 1;
+    background: #f8fafc;
 }
+
+
 /* Главное меню */
 .navbar {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 100;
     background-color: #212529 !important;
-    margin-bottom: 0;
     border-bottom: 1px solid #e9ecef;
 }
 
@@ -63,15 +58,15 @@ html, body {
 
 /* Вторичное меню - фиксированное */
 .secondary-nav {
-    position: sticky;
-    top: 56px;
+    position: fixed;
+    top: 56px;  /* Высота главного меню */
+    left: 0;
+    right: 0;
     z-index: 99;
     background: #f8f9fa;
     border-bottom: 1px solid #e9ecef;
     padding: 8px 0;
-    margin-top: 0;
 }
-
 .secondary-nav .container-fluid {
     padding-left: 24px !important;
     padding-right: 24px !important;
@@ -116,8 +111,8 @@ html, body {
 
 /* Хлебные крошки */
 .breadcrumb {
-    margin-top: -21px;
-    margin-bottom: 20px;
+    margin-top: 0px;
+    margin-bottom:11px;
     padding-top: 0;
 }
 
