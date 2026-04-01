@@ -338,18 +338,28 @@
     };
     
     document.addEventListener('DOMContentLoaded', function() {
-    initChart(window.analysisItems);
-    
-    // Активируем первый период по умолчанию
-    const firstHeader = document.querySelector('.period-header');
-    if (firstHeader && firstHeader.dataset.period) {
-        firstHeader.classList.add('active');
-        updateChartByPeriod(firstHeader.dataset.period);
-    }
-    
-    // Обработчик сохранения периода
-    const saveBtn = document.getElementById('savePeriodConfigBtn');
-    if (saveBtn) saveBtn.addEventListener('click', savePeriodConfig);
+        initChart(window.analysisItems);
+        
+        // Активируем сохраненный период
+        const activePeriod = '{{ active_period|default:"period1" }}';
+        const activeHeader = document.querySelector(`.period-header[data-period="${activePeriod}"]`);
+        
+        if (activeHeader) {
+            document.querySelectorAll('.period-header').forEach(h => h.classList.remove('active'));
+            activeHeader.classList.add('active');
+            // Обновляем график
+            updateChartByPeriod(activePeriod);
+        } else {
+            // fallback на первый период
+            const firstHeader = document.querySelector('.period-header');
+            if (firstHeader && firstHeader.dataset.period) {
+                firstHeader.classList.add('active');
+                updateChartByPeriod(firstHeader.dataset.period);
+            }
+        }
+        
+        const saveBtn = document.getElementById('savePeriodConfigBtn');
+        if (saveBtn) saveBtn.addEventListener('click', savePeriodConfig);
     });
     
     // Переопределяем функцию для обработки клика по заголовку

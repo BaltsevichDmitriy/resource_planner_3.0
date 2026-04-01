@@ -41,8 +41,8 @@ def secondary_menu(request):
             {'name': 'Конструктор', 'url': '/analytics/', 'icon': '🔧', 'active': path == '/analytics/'},
             {'name': 'Мои наборы', 'url': '/analytics/analysis/', 'icon': '📁', 'active': path == '/analytics/analysis/'},
         ]
-        if '/analysis/' in path:
-            secondary_menu.insert(0, {'name': '← Назад', 'url': '/analytics/', 'icon': '↩️', 'active': False})
+        # if '/analysis/' in path:
+        #     secondary_menu.insert(0, {'name': '← Назад', 'url': '/analytics/', 'icon': '↩️', 'active': False})
     
     # Главная страница
     elif path == '/' or path == '/index/':

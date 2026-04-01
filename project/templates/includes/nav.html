@@ -42,27 +42,45 @@
           </a>
         </li>
       </ul>
+      
       <ul class="navbar-nav">
-        {% if user.is_authenticated %}
+          {% if user.is_authenticated %}
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-              {{ user.get_full_name|default:user.username }}
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="{% url 'password_change' %}">Изменить пароль</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li>
-                <form method="post" action="{% url 'logout' %}">
-                  {% csrf_token %}
-                  <button class="dropdown-item" type="submit">Выйти</button>
-                </form>
-              </li>
-            </ul>
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                  {{ user.get_full_name|default:user.username }}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                  {% if user.is_staff or user.is_superuser %}
+                  <li>
+                      <a class="dropdown-item" href="{% url 'admin:index' %}" target="_blank"> Админ-панель </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  {% endif %}
+                  <li>
+                      <a class="dropdown-item" href="{% url 'password_change' %}">
+                           Изменить пароль
+                      </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                      <form method="post" action="{% url 'logout' %}">
+                          {% csrf_token %}
+                          <button class="dropdown-item" type="submit">
+                               Выйти
+                          </button>
+                      </form>
+                  </li>
+              </ul>
           </li>
-        {% else %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}?next={{ request.path }}">Войти</a></li>
-        {% endif %}
+          {% else %}
+          <li class="nav-item">
+              <a class="nav-link" href="{% url 'login' %}?next={{ request.path }}">
+                  Войти
+              </a>
+          </li>
+          {% endif %}
       </ul>
+
     </div>
   </div>
 </nav>

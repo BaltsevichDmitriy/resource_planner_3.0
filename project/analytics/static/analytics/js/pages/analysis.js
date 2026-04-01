@@ -45,8 +45,25 @@ function initChart(items) {
         options: {
             responsive: true,
             maintainAspectRatio: true,
+            layout: {
+                    padding: {
+                        top: 30    // дополнительный отступ сверху
+                    }
+                },
             plugins: {
-                legend: { position: 'top' },
+                legend: { display: false
+                    // position: 'top',
+                    // align: 'center',
+                    // offset: 220,
+                    // labels: {
+                    //     boxWidth: 20,
+                    //     padding: 15,
+                    //     font: {
+                    //         size: 12
+                    //     }
+                    // }
+                },
+                
                 tooltip: {
                     callbacks: {
                         afterLabel: (context) => {
@@ -59,6 +76,7 @@ function initChart(items) {
                 datalabels: {
                     anchor: 'end',
                     align: 'top',
+                    offset: -2, 
                     color: '#000000',
                     font: {
                         weight: 'bold',
@@ -139,16 +157,15 @@ function savePeriodConfig() {
     if (from && to && name) {
         let url = new URL(window.location.href);
         
-        // Сохраняем все существующие параметры
-        const params = new URLSearchParams(window.location.search);
+        // Сохраняем параметры текущего периода
+        url.searchParams.set(`${currentPeriodKey}_from`, from);
+        url.searchParams.set(`${currentPeriodKey}_to`, to);
+        url.searchParams.set(`${currentPeriodKey}_name`, name);
         
-        // Обновляем только текущий период
-        params.set(`${currentPeriodKey}_from`, from);
-        params.set(`${currentPeriodKey}_to`, to);
-        params.set(`${currentPeriodKey}_name`, name);
+        // Добавляем параметр активного периода
+        url.searchParams.set('active_period', currentPeriodKey);
         
-        // Перенаправляем с новыми параметрами
-        window.location.href = `${window.location.pathname}?${params.toString()}`;
+        window.location.href = url.toString();
     } else {
         alert('Заполните все поля');
     }
