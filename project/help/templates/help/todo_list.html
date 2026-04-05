@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}TODO-лист{% endblock %}
+
+{% block extra_css %}
+
+<style>
+.todo-table {
+    font-size: 0.85rem;
+    width: 100%;
+}
+
+.todo-table th {
+    background: #f8f9fa;
+    position: sticky;
+    top: 0;
+    white-space: nowrap;
+}
+
+.todo-table td {
+    vertical-align: top;
+    word-break: break-word;
+    white-space: normal;
+    max-width: 300px;
+    min-width: 150px;
+}
+
+/* Специально для колонок Суть и ЗАЧЕМ - даем больше места */
+.todo-table td:nth-child(3),
+.todo-table td:nth-child(10) {
+    max-width: 400px;
+    min-width: 250px;
+}
+
+.category-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: white;
+    white-space: nowrap;
+}
+
+.status-select {
+    width: 85px;
+}
+
+.editable-cell {
+    cursor: pointer;
+    position: relative;
+}
+
+.editable-cell:hover {
+    background-color: #fff3cd;
+}
+
+.edit-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 4px;
+}
+
+.edit-input:focus {
+    outline: none;
+}
+
+.filter-bar {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.text-cell-content {
+    word-break: break-word;
+    white-space: normal;
+    line-height: 1.4;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.edit-link {
+    text-decoration: none;
+    font-size: 1.1rem;
+}
+
+.edit-link:hover {
+    opacity: 0.7;
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'help:article_list' %}">Документация</a></li>
+        <li class="breadcrumb-item active">TODO-лист</li>
+    </ol>
+</nav>
+
+<div class="row mb-4">
+    <div class="col">
+        <h1>📋 TODO-лист проекта</h1>
+        <p class="text-muted">Планирование и отслеживание задач</p>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">
+            + Новая задача
+        </button>
+    </div>
+    <div class="col-auto">
+        <div class="btn-group">
+            <button class="btn btn-sm btn-success" id="exportBtn">
+                📥 Экспорт в Excel
+            </button>
+            <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#importModal">
+                📤 Импорт из Excel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Фильтры -->
+<div class="filter-bar">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-auto">
+            <label class="form-label small">Статус:</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">Все</option>
+                <option value="TODO" {% if current_status == 'TODO' %}selected{% endif %}>TODO</option>
+                <option value="DONE" {% if current_status == 'DONE' %}selected{% endif %}>DONE</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label small">Страница:</label>
+            <select name="page" class="form-select form-select-sm">
+                <option value="">Все</option>
+                {% for page in pages %}
+                <option value="{{ page }}" {% if current_page == page %}selected{% endif %}>{{ page }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label small">Категория:</label>
+            <select name="category" class="form-select form-select-sm">
+                <option value="">Все</option>
+                <option value="function" {% if current_category == 'function' %}selected{% endif %}>Функционал</option>
+                <option value="design" {% if current_category == 'design' %}selected{% endif %}>Эстетика</option>
+                <option value="content" {% if current_category == 'content' %}selected{% endif %}>Наполнение</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-primary">Применить</button>
+            <a href="{% url 'help:todo_list' %}" class="btn btn-sm btn-outline-secondary">Сбросить</a>
+        </div>
+    </form>
+</div>
+
+<!-- Таблица задач -->
+<div class="table-responsive">
+    <table class="table table-sm table-hover todo-table">
+        <thead>
+            <tr>
+                <th style="width: 40px;">№</th>
+                <th style="width: 120px;">Страница</th>
+                <th style="width: 200px;">Суть</th>
+                <th style="width: 100px;">Категория</th>
+                <th style="width: 90px;">Статус</th>
+                <th style="width: 100px;">Придумано</th>
+                <th style="width: 100px;">Сделано</th>
+                <th style="width: 120px;">Автор идеи</th>
+                <th style="width: 120px;">Исполнитель</th>
+                <th style="width: 200px;">ЗАЧЕМ</th>
+                <th style="width: 200px;">Примечания</th>
+                <th style="width: 50px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for todo in todos %}
+            <tr data-id="{{ todo.id }}" data-author="{{ todo.author.id }}" data-username="{{ request.user.id }}">
+                <td>{{ forloop.counter }}</td>
+                <td class="editable-cell" data-field="page" data-value="{{ todo.page }}">{{ todo.page }}</td>
+                <td class="editable-cell text-cell" data-field="essence" data-value="{{ todo.essence }}">
+                    <div class="text-cell-content">{{ todo.essence|default:"—"|linebreaksbr }}</div>
+                </td>
+                <td>
+                    <span class="category-badge" style="background: {{ todo.get_category_color }};">
+                        {{ todo.get_category_display }}
+                    </span>
+                </td>
+                <td>
+                    <select class="form-select form-select-sm status-select" data-field="status" style="width: 85px;">
+                        <option value="" {% if not todo.status %}selected{% endif %}>---</option>
+                        <option value="TODO" {% if todo.status == 'TODO' %}selected{% endif %}>TODO</option>
+                        <option value="DONE" {% if todo.status == 'DONE' %}selected{% endif %}>DONE</option>
+                    </select>
+                </td>
+                <td>{{ todo.created_date|date:"d.m.Y" }}</td>
+                <td class="editable-cell" data-field="done_date" data-value="{{ todo.done_date|date:'Y-m-d' }}">
+                    {{ todo.done_date|date:"d.m.Y"|default:"" }}
+                </td>
+                <td>{{ todo.author.get_full_name|default:todo.author.username }}</td>
+                <td class="editable-cell" data-field="executor" data-value="{{ todo.executor }}">{{ todo.executor }}</td>
+                <td class="editable-cell text-cell" data-field="reason" data-value="{{ todo.reason }}">
+                    <div class="text-cell-content">{{ todo.reason|default:"—"|linebreaksbr }}</div>
+                </td>
+                <td class="editable-cell text-cell" data-field="comments" data-value="{{ todo.comments }}">
+                    <div class="text-cell-content">{{ todo.comments|linebreaksbr }}</div>
+                </td>
+                <td>
+                    <a href="{% url 'help:todo_edit' todo.id %}" class="edit-link" title="Редактировать">
+                        ✏️
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Модальное окно создания задачи -->
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Новая задача</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'help:todo_create' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Страница *</label>
+                        <input type="text" name="page" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Суть *</label>
+                        <textarea name="essence" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Категория</label>
+                        <select name="category" class="form-select">
+                            <option value="function">Функционал</option>
+                            <option value="design">Эстетика</option>
+                            <option value="content">Наполнение</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ЗАЧЕМ</label>
+                        <textarea name="reason" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Примечания</label>
+                        <textarea name="comments" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Исполнитель</label>
+                        <input type="text" name="executor" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно импорта -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Импорт из Excel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="importForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Выберите файл Excel (.xlsx)</label>
+                        <input type="file" name="excel_file" class="form-control" accept=".xlsx" required>
+                    </div>
+                    <div class="alert alert-info small">
+                        <strong>Формат файла:</strong>
+                        <ul class="mb-0 mt-1">
+                            <li>1-я строка — заголовки (пропускаются)</li>
+                            <li>Колонки: №, Страница, Суть, Категория, Статус, Придумано, Сделано, Автор идеи, Исполнитель, ЗАЧЕМ, Примечания</li>
+                            <li>Категория: Функционал / Эстетика / Наполнение</li>
+                            <li>Статус: TODO / DONE / ---</li>
+                            <li>Даты: в формате ДД.ММ.ГГГГ</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Импортировать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'help/js/todo.js' %}"></script>
+<script>
+    window.isSuperuser = "{{ user.is_superuser|yesno:'True,False' }}";
+</script>
+{% endblock %}

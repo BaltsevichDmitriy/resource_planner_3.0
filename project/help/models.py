@@ -1,7 +1,72 @@
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.utils import timezone
 
+User = get_user_model()
+
+
+class TodoItem(models.Model):
+    STATUS_CHOICES = [
+        ('', '---'),
+        ('TODO', 'TODO'),
+        ('DONE', 'DONE'),
+    ]
+    
+    CATEGORY_CHOICES = [
+        ('function', 'Функционал'),
+        ('design', 'Эстетика'),
+        ('content', 'Наполнение'),
+    ]
+    
+    CATEGORY_COLORS = {
+        'function': '#0d6efd',  # синий
+        'design': '#6f42c1',    # фиолетовый
+        'content': '#198754',    # зеленый
+    }
+    
+    # Основные поля
+    page = models.CharField(max_length=200, verbose_name='Страница')
+    essence = models.TextField(verbose_name='Суть')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, blank=True, default='', verbose_name='Статус')
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='function', verbose_name='Категория')
+    
+    # Даты
+    created_date = models.DateField(auto_now_add=True, verbose_name='Придумано')
+    done_date = models.DateField(null=True, blank=True, verbose_name='Сделано')
+    
+    # Авторы
+    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='todo_created', verbose_name='Автор идеи')
+    executor = models.CharField(max_length=200, blank=True, default='', verbose_name='Исполнитель')
+    
+    # Дополнительные поля
+    reason = models.TextField(blank=True, verbose_name='ЗАЧЕМ')
+    comments = models.TextField(blank=True, verbose_name='Примечания')
+    
+    # История редактирования
+    essence_edited_at = models.DateTimeField(null=True, blank=True)
+    essence_edited_by = models.CharField(max_length=200, blank=True)
+    reason_edited_at = models.DateTimeField(null=True, blank=True)
+    reason_edited_by = models.CharField(max_length=200, blank=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_date', 'id']
+        verbose_name = 'Задача'
+        verbose_name_plural = 'Задачи'
+    
+    def __str__(self):
+        return f'#{self.id} - {self.page}'
+    
+    def get_category_color(self):
+        return self.CATEGORY_COLORS.get(self.category, '#6c757d')
+    
+    def get_category_display(self):
+        return dict(self.CATEGORY_CHOICES).get(self.category, '')
 
 class Category(models.Model):
     """Раздел документации (верхний уровень)"""

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Редактирование задачи #{{ todo.id }}{% endblock %}
+
+{% block content %}
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'help:article_list' %}">Документация</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'help:todo_list' %}">TODO-лист</a></li>
+        <li class="breadcrumb-item active">Редактирование #{{ todo.id }}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Редактирование задачи #{{ todo.id }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Страница</label>
+                            <input type="text" name="page" class="form-control" value="{{ todo.page }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Статус</label>
+                            <select name="status" class="form-select">
+                                <option value="" {% if not todo.status %}selected{% endif %}>---</option>
+                                <option value="TODO" {% if todo.status == 'TODO' %}selected{% endif %}>TODO</option>
+                                <option value="DONE" {% if todo.status == 'DONE' %}selected{% endif %}>DONE</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Категория</label>
+                            <select name="category" class="form-select">
+                                {% for value, label in category_choices %}
+                                <option value="{{ value }}" {% if todo.category == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Суть</label>
+                        <textarea name="essence" class="form-control" rows="3" required>{{ todo.essence }}</textarea>
+                        {% if todo.essence_edited_at %}
+                        <small class="text-muted">*отредактировано {{ todo.essence_edited_by }} {{ todo.essence_edited_at|date:"d.m.Y H:i" }}</small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">ЗАЧЕМ</label>
+                        <textarea name="reason" class="form-control" rows="2">{{ todo.reason }}</textarea>
+                        {% if todo.reason_edited_at %}
+                        <small class="text-muted">*отредактировано {{ todo.reason_edited_by }} {{ todo.reason_edited_at|date:"d.m.Y H:i" }}</small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Примечания</label>
+                        <textarea name="comments" class="form-control" rows="2">{{ todo.comments }}</textarea>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Исполнитель</label>
+                            <input type="text" name="executor" class="form-control" value="{{ todo.executor }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Дата выполнения</label>
+                            <input type="date" name="done_date" class="form-control" value="{{ todo.done_date|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Автор идеи</label>
+                            <input type="text" class="form-control" value="{{ todo.author.get_full_name|default:todo.author.username }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Дата создания</label>
+                            <input type="text" class="form-control" value="{{ todo.created_date|date:'d.m.Y' }}" disabled>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'help:todo_list' %}" class="btn btn-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
