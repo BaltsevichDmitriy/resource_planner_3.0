@@ -1,0 +1,31 @@
+<ul class="help-tree">
+    {% for category in categories %}
+    <li class="category">
+        <div class="category-header">
+            <span class="category-icon">{{ category.icon|default:"📁" }}</span>
+            <span class="category-name">{{ category.name }}</span>
+        </div>
+        <ul class="articles">
+            {% for article in category.articles.all %}
+                {% if not article.parent %}
+                <li class="article {% if article.id == current.id %}active{% endif %}"
+                    data-article-id="{{ article.id }}">
+                    <a href="{{ article.get_absolute_url }}">
+                        📄 {{ article.title }}
+                    </a>
+                    {% if article.children.all %}
+                    <ul class="sub-articles">
+                        {% for child in article.children.all %}
+                        <li class="sub-article {% if child.id == current.id %}active{% endif %}">
+                            <a href="{{ child.get_absolute_url }}">└─ {{ child.title }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </li>
+    {% endfor %}
+</ul>

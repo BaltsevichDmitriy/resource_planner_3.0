@@ -42,3 +42,4 @@ sqlparse==0.4.4
 typing-extensions==4.6.3
 tzdata==2023.3
 werkzeug==2.3.6
+django-summernote==0.8.20.0

@@ -28,6 +28,7 @@ CSRF_TRUSTED_ORIGINS = ['https://planner.hlystovea.ru']
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
+    'django_summernote',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     'warehouse.apps.WarehouseConfig',
     'hardware.apps.HardwareConfig',
     'analytics.apps.AnalyticsConfig', # аналитика
+    'help.apps.HelpConfig', # help
     'defects.apps.DefectsConfig',
     'docs.apps.DocsConfig',
     'qr_code',
@@ -113,6 +115,27 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',  # noqa (E501)
     },
 ]
+
+
+# Summernote настройки
+SUMMERNOTE_CONFIG = {
+    'iframe': True,
+    'summernote': {
+        'width': '100%',
+        'height': '480',
+        'lang': 'ru-RU',
+        'toolbar': [
+            ['style', ['style']],
+            ['font', ['bold', 'underline', 'clear']],
+            ['color', ['color']],
+            ['para', ['ul', 'ol', 'paragraph']],
+            ['table', ['table']],
+            ['insert', ['link', 'picture', 'video']],
+            ['view', ['fullscreen', 'codeview', 'help']],
+        ],
+    },
+}
+
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'index'

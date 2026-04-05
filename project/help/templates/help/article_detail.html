@@ -1,0 +1,24 @@
+{% extends "help/help_base.html" %}
+{% load static %}
+
+{% block help_content %}
+<div class="breadcrumb">
+    {% for crumb in article.breadcrumb %}
+        {% if forloop.last %}
+            <span class="text-muted">{{ crumb.title }}</span>
+        {% else %}
+            <a href="{{ crumb.get_absolute_url }}">{{ crumb.title }}</a> /
+        {% endif %}
+    {% endfor %}
+</div>
+
+<div class="article-content">
+    <h1>{{ article.title }}</h1>
+    <div class="article-meta text-muted mb-4">
+        <small>Обновлено: {{ article.updated_at|date:"d.m.Y H:i" }}</small>
+    </div>
+    <div class="article-body">
+        {{ article.content|safe }}
+    </div>
+</div>
+{% endblock %}

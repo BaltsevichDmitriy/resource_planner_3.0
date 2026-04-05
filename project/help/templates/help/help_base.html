@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Документация{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'help/css/help.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="help-layout">
+    <!-- Левая колонка с деревом -->
+    <aside class="help-sidebar">
+        <div class="search-box">
+            <input type="text" id="searchInput" class="form-control" 
+                   placeholder="🔍 Поиск по документации..." 
+                   autocomplete="off">
+        </div>
+        <div id="searchResults"></div>
+        <div id="treeContainer">
+            {% include 'help/includes/tree_menu.html' %}
+        </div>
+    </aside>
+    
+    <!-- Правая колонка с контентом -->
+    <main class="help-content">
+        {% block help_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'help/js/search.js' %}"></script>
+{% endblock %}
