@@ -3,6 +3,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Q
 from django.http import JsonResponse, HttpResponse
@@ -89,7 +90,7 @@ class TodoListView(LoginRequiredMixin, ListView):
     paginate_by = 100
     
     def get_queryset(self):
-        queryset = TodoItem.objects.all()
+        queryset = TodoItem.objects.all().order_by('id')
         status = self.request.GET.get('status')
         page = self.request.GET.get('page')
         category = self.request.GET.get('category')
@@ -200,7 +201,7 @@ def todo_update_field(request, pk):
 
 @login_required
 def todo_edit(request, pk):
-    """Полное редактирование задачи"""
+    """Полное редактирование задачи через форму"""
     todo = get_object_or_404(TodoItem, pk=pk)
     
     # Проверка прав
@@ -208,6 +209,7 @@ def todo_edit(request, pk):
         return redirect('help:todo_list')
     
     if request.method == 'POST':
+        # Обновляем обычные поля (кроме author и created_date)
         todo.page = request.POST.get('page')
         todo.essence = request.POST.get('essence')
         todo.reason = request.POST.get('reason', '')
@@ -223,18 +225,45 @@ def todo_edit(request, pk):
         elif todo.status != 'DONE':
             todo.done_date = None
         
+        # Сохраняем обычные поля
+        todo.save()
+        
+        # Админ может редактировать автора и дату создания (обход auto_now_add)
+        if request.user.is_superuser:
+            update_data = {}
+            
+            author_id = request.POST.get('author')
+            if author_id:
+                update_data['author_id'] = author_id
+            
+            created_date = request.POST.get('created_date')
+            if created_date:
+                update_data['created_date'] = created_date
+            
+            # Используем update() чтобы обойти auto_now_add и сигналы
+            if update_data:
+                TodoItem.objects.filter(pk=todo.pk).update(**update_data)
+                todo.refresh_from_db()
+        
         # Отметка о редактировании
         if todo.created_date == timezone.now().date():
-            todo.essence_edited_by = request.user.get_full_name() or request.user.username
-            todo.reason_edited_by = request.user.get_full_name() or request.user.username
+            editor_name = request.user.get_full_name() or request.user.username
+            todo.essence_edited_by = editor_name
+            todo.reason_edited_by = editor_name
+            todo.save(update_fields=['essence_edited_by', 'reason_edited_by'])
         
-        todo.save()
         return redirect('help:todo_list')
+    
+    # Получаем список пользователей для админа
+    User = get_user_model()
+    users = User.objects.all() if request.user.is_superuser else []
     
     return render(request, 'help/todo_edit.html', {
         'todo': todo,
         'category_choices': TodoItem.CATEGORY_CHOICES,
         'status_choices': TodoItem.STATUS_CHOICES,
+        'users': users,
+        'is_admin': request.user.is_superuser,
     })
 
 

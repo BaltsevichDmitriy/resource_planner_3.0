@@ -1,6 +1,15 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.utils.safestring import mark_safe
+
+# Пробуем импортировать Summernote
+try:
+    from django_summernote.admin import SummernoteModelAdmin
+    SUMMERNOTE_AVAILABLE = True
+except ImportError:
+    SUMMERNOTE_AVAILABLE = False
+    SummernoteModelAdmin = admin.ModelAdmin
+
 from .models import Category, Article, TodoItem
 
 User = get_user_model()
@@ -14,28 +23,53 @@ class CategoryAdmin(admin.ModelAdmin):
     search_fields = ['name']
 
 
-@admin.register(Article)
-class ArticleAdmin(admin.ModelAdmin):
-    list_display = ['title', 'category', 'parent', 'order', 'is_published', 'updated_at']
-    list_editable = ['order', 'is_published']
-    list_filter = ['category', 'is_published', 'parent']
-    search_fields = ['title', 'content']
-    prepopulated_fields = {'slug': ('title',)}
-    autocomplete_fields = ['parent']
-    readonly_fields = ['created_at', 'updated_at']
-    fieldsets = (
-        ('Основное', {
-            'fields': ('category', 'parent', 'title', 'slug', 'order', 'is_published')
-        }),
-        ('Содержание', {
-            'fields': ('content',),
-            'classes': ('wide',)
-        }),
-        ('Метаданные', {
-            'fields': ('created_at', 'updated_at'),
-            'classes': ('collapse',)
-        }),
-    )
+if SUMMERNOTE_AVAILABLE:
+    @admin.register(Article)
+    class ArticleAdmin(SummernoteModelAdmin):
+        summernote_fields = ('content',)
+        list_display = ['title', 'category', 'parent', 'order', 'is_published', 'updated_at']
+        list_editable = ['order', 'is_published']
+        list_filter = ['category', 'is_published', 'parent']
+        search_fields = ['title', 'content']
+        prepopulated_fields = {'slug': ('title',)}
+        autocomplete_fields = ['parent']
+        readonly_fields = ['created_at', 'updated_at']
+        fieldsets = (
+            ('Основное', {
+                'fields': ('category', 'parent', 'title', 'slug', 'order', 'is_published')
+            }),
+            ('Содержание', {
+                'fields': ('content',),
+                'classes': ('wide',)
+            }),
+            ('Метаданные', {
+                'fields': ('created_at', 'updated_at'),
+                'classes': ('collapse',)
+            }),
+        )
+else:
+    @admin.register(Article)
+    class ArticleAdmin(admin.ModelAdmin):
+        list_display = ['title', 'category', 'parent', 'order', 'is_published', 'updated_at']
+        list_editable = ['order', 'is_published']
+        list_filter = ['category', 'is_published', 'parent']
+        search_fields = ['title', 'content']
+        prepopulated_fields = {'slug': ('title',)}
+        autocomplete_fields = ['parent']
+        readonly_fields = ['created_at', 'updated_at']
+        fieldsets = (
+            ('Основное', {
+                'fields': ('category', 'parent', 'title', 'slug', 'order', 'is_published')
+            }),
+            ('Содержание', {
+                'fields': ('content',),
+                'classes': ('wide',)
+            }),
+            ('Метаданные', {
+                'fields': ('created_at', 'updated_at'),
+                'classes': ('collapse',)
+            }),
+        )
 
 
 @admin.register(TodoItem)
@@ -67,10 +101,8 @@ class TodoItemAdmin(admin.ModelAdmin):
         if not obj.pk:
             obj.author = request.user
         else:
-            # Проверяем, редактируется ли essence
             if 'essence' in form.changed_data:
                 obj.essence_edited_by = request.user.get_full_name() or request.user.username
-            # Проверяем, редактируется ли reason
             if 'reason' in form.changed_data:
                 obj.reason_edited_by = request.user.get_full_name() or request.user.username
         super().save_model(request, obj, form, change)
@@ -78,7 +110,6 @@ class TodoItemAdmin(admin.ModelAdmin):
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
         if not request.user.is_superuser and obj and obj.author != request.user:
-            # Обычные пользователи могут редактировать только executor
             restricted_fields = ['page', 'essence', 'reason', 'comments', 'status', 'done_date']
             for field in restricted_fields:
                 if field in form.base_fields:

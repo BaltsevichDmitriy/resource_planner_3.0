@@ -22,13 +22,13 @@
     vertical-align: top;
     word-break: break-word;
     white-space: normal;
-    max-width: 300px;
-    min-width: 150px;
+    max-width: 150px;
+    min-width: 20px;
 }
 
 /* Специально для колонок Суть и ЗАЧЕМ - даем больше места */
 .todo-table td:nth-child(3),
-.todo-table td:nth-child(10) {
+.todo-table td:nth-child(4) {
     max-width: 400px;
     min-width: 250px;
 }
@@ -95,6 +95,7 @@
 .edit-link:hover {
     opacity: 0.7;
 }
+
 </style>
 
 {% endblock %}
@@ -118,16 +119,20 @@
             + Новая задача
         </button>
     </div>
+    {% if user.is_superuser %}
     <div class="col-auto">
         <div class="btn-group">
-            <button class="btn btn-sm btn-success" id="exportBtn">
-                📥 Экспорт в Excel
-            </button>
-            <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#importModal">
-                📤 Импорт из Excel
-            </button>
+            <button class="btn btn-sm btn-success" id="exportBtn">📥 Экспорт в Excel</button>
+            <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#importModal">📤 Импорт из Excel</button>
         </div>
     </div>
+    {% else %}
+    <div class="col-auto">
+        <div class="btn-group">
+            <button class="btn btn-sm btn-success" id="exportBtn">📥 Экспорт в Excel</button>
+        </div>
+    </div>
+    {% endif %}
 </div>
 
 <!-- Фильтры -->
@@ -168,30 +173,33 @@
 
 <!-- Таблица задач -->
 <div class="table-responsive">
-    <table class="table table-sm table-hover todo-table">
+    <table class="table table-sm table-hover todo-table table-striped">
         <thead>
             <tr>
-                <th style="width: 40px;">№</th>
+                <th style="width: 30px;">№</th>
                 <th style="width: 120px;">Страница</th>
-                <th style="width: 200px;">Суть</th>
+                <th style="width: 400px;">Суть</th>
+                <th style="width: 400px; color: red;">ЗАЧЕМ</th>
                 <th style="width: 100px;">Категория</th>
                 <th style="width: 90px;">Статус</th>
                 <th style="width: 100px;">Придумано</th>
                 <th style="width: 100px;">Сделано</th>
                 <th style="width: 120px;">Автор идеи</th>
                 <th style="width: 120px;">Исполнитель</th>
-                <th style="width: 200px;">ЗАЧЕМ</th>
                 <th style="width: 200px;">Примечания</th>
                 <th style="width: 50px;"></th>
             </tr>
         </thead>
-        <tbody>
+       <tbody>
             {% for todo in todos %}
-            <tr data-id="{{ todo.id }}" data-author="{{ todo.author.id }}" data-username="{{ request.user.id }}">
+            <tr data-id="{{ todo.id }}" data-status="{{ todo.status }}">
                 <td>{{ forloop.counter }}</td>
-                <td class="editable-cell" data-field="page" data-value="{{ todo.page }}">{{ todo.page }}</td>
-                <td class="editable-cell text-cell" data-field="essence" data-value="{{ todo.essence }}">
+                <td>{{ todo.page }}</td>
+                <td class="text-cell">
                     <div class="text-cell-content">{{ todo.essence|default:"—"|linebreaksbr }}</div>
+                </td>
+                <td class="text-cell">
+                    <div class="text-cell-content">{{ todo.reason|default:"—"|linebreaksbr }}</div>
                 </td>
                 <td>
                     <span class="category-badge" style="background: {{ todo.get_category_color }};">
@@ -199,22 +207,15 @@
                     </span>
                 </td>
                 <td>
-                    <select class="form-select form-select-sm status-select" data-field="status" style="width: 85px;">
-                        <option value="" {% if not todo.status %}selected{% endif %}>---</option>
-                        <option value="TODO" {% if todo.status == 'TODO' %}selected{% endif %}>TODO</option>
-                        <option value="DONE" {% if todo.status == 'DONE' %}selected{% endif %}>DONE</option>
-                    </select>
+                    <span class="status-badge status-{{ todo.status }}">
+                        {{ todo.status|default:"---" }}
+                    </span>
                 </td>
                 <td>{{ todo.created_date|date:"d.m.Y" }}</td>
-                <td class="editable-cell" data-field="done_date" data-value="{{ todo.done_date|date:'Y-m-d' }}">
-                    {{ todo.done_date|date:"d.m.Y"|default:"" }}
-                </td>
+                <td>{{ todo.done_date|date:"d.m.Y"|default:"" }}</td>
                 <td>{{ todo.author.get_full_name|default:todo.author.username }}</td>
-                <td class="editable-cell" data-field="executor" data-value="{{ todo.executor }}">{{ todo.executor }}</td>
-                <td class="editable-cell text-cell" data-field="reason" data-value="{{ todo.reason }}">
-                    <div class="text-cell-content">{{ todo.reason|default:"—"|linebreaksbr }}</div>
-                </td>
-                <td class="editable-cell text-cell" data-field="comments" data-value="{{ todo.comments }}">
+                <td>{{ todo.executor }}</td>
+                <td class="text-cell">
                     <div class="text-cell-content">{{ todo.comments|linebreaksbr }}</div>
                 </td>
                 <td>

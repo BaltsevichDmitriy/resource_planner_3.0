@@ -14,7 +14,7 @@
             hx-swap-oob="true"
         {% endif %}
     {% endif %}
->
+>   {% csrf_token %}
     {% for field in form %}
         {% if not field.is_hidden %}
             <div class="cnt-table-cell">

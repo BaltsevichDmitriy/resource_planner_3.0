@@ -80,9 +80,36 @@
                         </div>
                     </div>
                     
+                    <!-- Админские поля -->
+                    {% if is_admin %}
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <strong>⚙️ Администрирование</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Автор идеи</label>
+                                    <select name="author" class="form-select">
+                                        {% for user in users %}
+                                        <option value="{{ user.id }}" {% if todo.author.id == user.id %}selected{% endif %}>
+                                            {{ user.get_full_name|default:user.username }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Дата создания</label>
+                                    <input type="date" name="created_date" class="form-control" value="{{ todo.created_date|date:'Y-m-d' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">Автор идеи</label>
+                            <label class="form-label">Автор</label>
                             <input type="text" class="form-control" value="{{ todo.author.get_full_name|default:todo.author.username }}" disabled>
                         </div>
                         <div class="col-md-6">
