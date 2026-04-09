@@ -80,7 +80,7 @@
                         </div>
                     </div>
                     
-                    <!-- Админские поля -->
+                   <!-- Админские поля -->
                     {% if is_admin %}
                     <div class="card mb-3">
                         <div class="card-header bg-light">
@@ -101,6 +101,13 @@
                                 <div class="col-md-6">
                                     <label class="form-label">Дата создания</label>
                                     <input type="date" name="created_date" class="form-control" value="{{ todo.created_date|date:'Y-m-d' }}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="button" class="btn btn-danger" id="deleteTodoBtn">
+                                        🗑 Удалить задачу
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -127,4 +134,33 @@
         </div>
     </div>
 </div>
+
+<!-- Модальное окно подтверждения удаления -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Подтверждение удаления</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы действительно хотите удалить задачу <strong>"{{ todo.title|truncatechars:50 }}"</strong>?</p>
+                <p class="text-danger small">Это действие невозможно отменить.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form method="post" action="{% url 'help:todo_delete' todo.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('deleteTodoBtn').addEventListener('click', function() {
+    new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+});
+</script>
+
 {% endblock %}

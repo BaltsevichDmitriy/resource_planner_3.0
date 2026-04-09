@@ -8,6 +8,12 @@
 {% endblock %}
 
 {% block content %}
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item active">Документация проекта</li>
+    </ol>
+</nav>
 <div class="help-layout">
     <!-- Левая колонка с деревом -->
     <aside class="help-sidebar">

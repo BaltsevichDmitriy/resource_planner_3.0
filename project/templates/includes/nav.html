@@ -43,7 +43,15 @@
         </li>
       </ul>
       
+      <!-- Help -->
       <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.app_name == 'help' %}active-section{% endif %}" 
+              href="{% url 'help:article_list' %}">
+                Help
+            </a>
+        </li>
+
           {% if user.is_authenticated %}
           <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">

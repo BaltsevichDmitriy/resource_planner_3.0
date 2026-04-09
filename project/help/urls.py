@@ -13,6 +13,8 @@ urlpatterns = [
     path('todo/import/', views.import_todo_from_excel, name='todo_import'),
     path('todo/<int:pk>/update/', views.todo_update_field, name='todo_update'),
     path('todo/<int:pk>/edit/', views.todo_edit, name='todo_edit'),
+    path('todo/<int:pk>/delete/', views.todo_delete, name='todo_delete'),
+
     
     path('<slug:category_slug>/', views.ArticleListView.as_view(), name='category_list'),
     path('<slug:category_slug>/<slug:article_slug>/', views.ArticleDetailView.as_view(), name='article_detail'),

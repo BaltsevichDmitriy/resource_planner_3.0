@@ -102,3 +102,22 @@ function adjustPanelPosition() {
 // Вызываем при загрузке и при изменении размера окна
 document.addEventListener('DOMContentLoaded', adjustPanelPosition);
 window.addEventListener('resize', adjustPanelPosition);
+
+
+//Сдвиг стрелки вверх
+function adjustScrollBtnPosition() {
+    const panel = document.querySelector('.selected-items-panel');
+    const btn = document.getElementById('scrollToTopBtn');
+    if (panel && btn) {
+        const panelWidth = panel.offsetWidth;
+        btn.style.right = (panelWidth + 20) + 'px';
+    }
+}
+//Вызовы сдвига стрелки вверх
+document.addEventListener('DOMContentLoaded', function() {
+    adjustScrollBtnPosition();
+    
+    document.body.addEventListener('htmx:afterSwap', adjustScrollBtnPosition);
+    
+    window.addEventListener('resize', adjustScrollBtnPosition);
+});

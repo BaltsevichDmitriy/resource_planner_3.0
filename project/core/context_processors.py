@@ -44,10 +44,19 @@ def secondary_menu(request):
         # if '/analysis/' in path:
         #     secondary_menu.insert(0, {'name': '← Назад', 'url': '/analytics/', 'icon': '↩️', 'active': False})
     
+    # Help
+    elif app_name == 'help' or path.startswith('/help/'):
+        secondary_menu = [
+            {'name': 'Документация', 'url': '/help/', 'icon': '📚', 'active': path == '/help/'},
+            {'name': 'ToDo', 'url': '/help/todo/', 'icon': '📋', 'active': '/help/todo/' in path},
+        ]
+
     # Главная страница
     elif path == '/' or path == '/index/':
         secondary_menu = [
             {'name': 'Главная', 'url': '/', 'icon': '🏠', 'active': True},
         ]
     
+    if not secondary_menu:
+        return {'secondary_menu': None}
     return {'secondary_menu': secondary_menu}

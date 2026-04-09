@@ -23,7 +23,7 @@ class TodoItem(models.Model):
     
     CATEGORY_COLORS = {
         'function': '#0d6efd',  # синий
-        'design': '#6f42c1',    # фиолетовый
+        'design': "#b67e29",    # фиолетовый
         'content': '#198754',    # зеленый
     }
     

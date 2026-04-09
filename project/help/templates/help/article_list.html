@@ -4,27 +4,12 @@
 {% block help_content %}
 <div class="welcome-block">
     <h1>Документация проекта</h1>
-    <p class="lead">Руководство по работе с системой управления оборудованием</p>
-</div>
+    <p class="lead">Информационная система управления надёжностью оборудования (ИС УНО)</p>
+    <p class="card-text">
+        Система предназначена для ведения документации, оформляемой при ремонтах, 
+        фиксации и отслеживания дефектов, анализа отказов и контроля наличия запчастей и материалов.
+    </p> 
+    
 
-<div class="categories-grid">
-    {% for category in categories %}
-    <div class="category-card">
-        <div class="category-card-header">
-            <span class="category-icon">{{ category.icon|default:"📚" }}</span>
-            <h3>{{ category.name }}</h3>
-        </div>
-        <ul class="category-articles">
-            {% for article in category.articles.all|dictsort:"order" %}
-                {% if not article.parent %}
-                <li><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></li>
-                {% endif %}
-            {% endfor %}
-        </ul>
-        <a href="{% url 'help:category_list' category.slug %}" class="btn btn-sm btn-outline-primary mt-2">
-            Все статьи раздела →
-        </a>
-    </div>
-    {% endfor %}
 </div>
 {% endblock %}

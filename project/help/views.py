@@ -406,3 +406,16 @@ def import_todo_from_excel(request):
             return JsonResponse({'success': False, 'error': str(e)}, status=400)
     
     return JsonResponse({'success': False, 'error': 'Файл не загружен'}, status=400)
+
+
+@login_required
+def todo_delete(request, pk):
+    """Удаление задачи"""
+    todo = get_object_or_404(TodoItem, pk=pk)
+    
+    # Проверка прав: только автор или админ
+    if not (request.user.is_superuser or todo.author == request.user):
+        return redirect('help:todo_list')
+    
+    todo.delete()
+    return redirect('help:todo_list')
