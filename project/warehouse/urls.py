@@ -41,6 +41,9 @@ storage_urls = [
     path('storage/<int:storage_pk>/component/<int:pk>/update/', views.ComponentStorageUpdate.as_view(), name='component-storage-update'),  # noqa (E501)
     path('storage/<int:storage_pk>/component/<int:pk>/delete/', views.ComponentStorageDelete.as_view(), name='component-storage-delete'),  # noqa (E501)
     path('storage/<int:storage_pk>/component/create/', views.ComponentStorageCreate.as_view(), name='component-storage-create'),  # noqa (E501)
+    path('storage/<int:pk>/export/', views.export_storage_to_excel, name='storage-export'),
+    path('storage/<int:pk>/import/', views.import_storage_from_excel, name='storage-import'),
+    path('storage/<int:pk>/import-preview/', views.import_storage_preview, name='storage-import-preview'),
 ]
 
 urlpatterns = instrument_urls + material_urls + storage_urls

@@ -11,9 +11,28 @@
         hx-target="#content"
     ><label for="tree-menu-link-{{ storage.pk }}">{{ storage.name }}</label></a>
     
+    {% if user.is_superuser and storage.level == 2 %}
+    <div class="storage-actions" style="display: inline-block; margin-left: 10px;">
+        <button class="btn btn-sm btn-success export-storage-btn" 
+                data-storage-id="{{ storage.pk }}" 
+                data-storage-name="{{ storage.name }}"
+                style="padding: 0 4px; font-size: 0.7rem;" 
+                title="Экспорт в Excel">
+            📥
+        </button>
+        <button class="btn btn-sm btn-warning import-storage-btn" 
+                data-storage-id="{{ storage.pk }}" 
+                data-storage-name="{{ storage.name }}" 
+                style="padding: 0 4px; font-size: 0.7rem;" 
+                title="Импорт из Excel">
+            📤
+        </button>
+    </div>
+    {% endif %}
+    
     <ul class="tree-menu">
-        {% for storage in storage.children %}
-            {% include 'warehouse/includes/storage_li.html' %}
+        {% for child in storage.children %}
+            {% include 'warehouse/includes/storage_li.html' with storage=child %}
         {% endfor %}
         {% if user.is_authenticated and user.dept.pk == storage.owner or user.is_authenticated and user.dept == storage.owner or user.is_authenticated and not storage.owner %}
             {% include 'warehouse/storage_form.html' with parent_storage=storage %}

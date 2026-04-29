@@ -304,3 +304,21 @@ footer {
     background: rgba(0, 0, 0, 0.7);
     transform: scale(1.05);
 }
+
+
+/* Стили для кнопок экспорта/импорта в дереве склада*/
+.storage-actions {
+    display: inline-flex;
+    gap: 4px;
+    vertical-align: middle;
+}
+
+.storage-actions .btn {
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    line-height: 1;
+}
+
+.storage-actions .btn:hover {
+    opacity: 1;
+}

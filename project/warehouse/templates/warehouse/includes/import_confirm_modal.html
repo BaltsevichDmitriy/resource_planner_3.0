@@ -1,0 +1,106 @@
+<div class="modal fade" id="importConfirmModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">⚠️ Подтверждение импорта</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>ВНИМАНИЕ!</strong> Все данные стеллажа <strong>"{{ storage_name }}"</strong> будут <span class="text-danger">полностью заменены</span> данными из выбранного Excel-файла.</p>
+                
+                <div class="alert alert-info mt-3">
+                    <strong>Что произойдёт:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>✅ Все существующие запчасти, материалы и инструменты в этом стеллаже будут удалены</li>
+                        <li>✅ Новые данные из файла будут добавлены</li>
+                        <li>✅ Отсутствующие в файле полки будут удалены</li>
+                        <li>✅ Новые полки из файла будут созданы</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-danger mt-2">
+                    <strong>⚠️ Это действие невозможно отменить!</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="importConfirmForm" method="post" action="{% url 'warehouse:storage-import' storage.pk %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="file" name="excel_file" id="importFileInput" style="display: none;" accept=".xlsx,.xls">
+                    <button type="button" class="btn btn-danger" id="confirmImportBtn">Импортировать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('confirmImportBtn').addEventListener('click', function() {
+    const fileInput = document.getElementById('importFileInput');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        alert('Выберите файл для импорта');
+        return;
+    }
+    
+    const form = document.getElementById('importConfirmForm');
+    const formData = new FormData(form);
+    formData.append('excel_file', file);
+    
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Импорт...';
+    
+    fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            window.location.reload();
+        } else {
+            alert('Ошибка: ' + data.error);
+            this.disabled = false;
+            this.innerHTML = 'Импортировать';
+        }
+    })
+    .catch(error => {
+        alert('Ошибка сети: ' + error);
+        this.disabled = false;
+        this.innerHTML = 'Импортировать';
+    });
+});
+
+// Открыть выбор файла при клике на кнопку импорта в дереве
+function showImportModal(storageId, storageName) {
+    const fileInput = document.getElementById('importFileInput');
+    fileInput.value = '';
+    fileInput.click();
+    
+    fileInput.onchange = function() {
+        if (this.files.length > 0) {
+            // Загружаем модальное окно подтверждения
+            fetch(`/warehouse/storage/${storageId}/import-preview/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.html) {
+                        let modalContainer = document.getElementById('importModalContainer');
+                        if (!modalContainer) {
+                            modalContainer = document.createElement('div');
+                            modalContainer.id = 'importModalContainer';
+                            document.body.appendChild(modalContainer);
+                        }
+                        modalContainer.innerHTML = data.html;
+                        const modal = new bootstrap.Modal(document.getElementById('importConfirmModal'));
+                        modal.show();
+                    }
+                });
+        }
+    };
+}
+</script>

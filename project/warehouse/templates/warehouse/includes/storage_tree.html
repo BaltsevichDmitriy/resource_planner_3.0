@@ -1,8 +1,187 @@
 <ul class="tree-menu p-0" style="width: 400px;">
     {% for storage in storage_list %}
-        {% include 'warehouse/includes/storage_li.html' %}
+        {% include 'warehouse/includes/storage_li.html' with storage=storage %}
     {% endfor %}
     {% if user.is_authenticated and user.is_superuser %}
         {% include 'warehouse/storage_form.html' %}
     {% endif %}
 </ul>
+
+<!-- Модальное окно для выбора имени файла при экспорте (один раз на страницу) -->
+<div class="modal fade" id="exportFilenameModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">📥 Экспорт данных</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Название файла:</label>
+                    <input type="text" class="form-control" id="exportFilename" value="">
+                    <div class="form-text text-muted">
+                        К имени файла автоматически добавится дата и время
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="confirmExportBtn">Экспортировать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Инициализация обработчиков
+(function() {
+    window.currentExportStorageId = null;
+    
+    function downloadFile(url, filename) {
+        fetch(url)
+            .then(response => response.blob())
+            .then(blob => {
+                const link = document.createElement('a');
+                const objectUrl = URL.createObjectURL(blob);
+                link.href = objectUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(objectUrl);
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                window.location.href = url;
+            });
+    }
+    
+    // Обработчики для кнопок экспорта
+    function initExportButtons() {
+        document.querySelectorAll('.export-storage-btn').forEach(btn => {
+            if (btn._exportHandler) return;
+            btn._exportHandler = function(e) {
+                e.stopPropagation();
+                window.currentExportStorageId = this.dataset.storageId;
+                const storageName = this.dataset.storageName;
+                const filenameInput = document.getElementById('exportFilename');
+                if (filenameInput) {
+                    filenameInput.value = storageName;
+                }
+                const modal = new bootstrap.Modal(document.getElementById('exportFilenameModal'));
+                modal.show();
+            };
+            btn.addEventListener('click', btn._exportHandler);
+        });
+    }
+    
+    // Обработчики для кнопок импорта
+    function initImportButtons() {
+        document.querySelectorAll('.import-storage-btn').forEach(btn => {
+            if (btn._importHandler) return;
+            btn._importHandler = function(e) {
+                e.stopPropagation();
+                const storageId = this.dataset.storageId;
+                const storageName = this.dataset.storageName;
+                
+                const tempForm = document.createElement('form');
+                tempForm.innerHTML = `<input type="file" id="tempFileInput_${storageId}" accept=".xlsx,.xls" style="display: none;">`;
+                document.body.appendChild(tempForm);
+                
+                const fileInput = tempForm.querySelector(`#tempFileInput_${storageId}`);
+                fileInput.click();
+                
+                fileInput.onchange = function() {
+                    if (this.files.length > 0) {
+                        const file = this.files[0];
+                        if (confirm(`ВНИМАНИЕ! Все данные стеллажа "${storageName}" будут полностью заменены данными из файла. Продолжить?`)) {
+                            const formData = new FormData();
+                            formData.append('excel_file', file);
+                            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+                            
+                            const importBtn = btn;
+                            const originalText = importBtn.innerHTML;
+                            importBtn.disabled = true;
+                            importBtn.innerHTML = '⏳';
+                            
+                            fetch(`/warehouse/storage/${storageId}/import/`, {
+                                method: 'POST',
+                                body: formData
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    alert(data.message);
+                                    window.location.reload();
+                                } else {
+                                    alert('Ошибка: ' + data.error);
+                                }
+                                importBtn.disabled = false;
+                                importBtn.innerHTML = originalText;
+                            })
+                            .catch(error => {
+                                alert('Ошибка сети: ' + error);
+                                importBtn.disabled = false;
+                                importBtn.innerHTML = originalText;
+                            });
+                        }
+                    }
+                    tempForm.remove();
+                };
+            };
+            btn.addEventListener('click', btn._importHandler);
+        });
+    }
+    
+    // Подтверждение экспорта (скачивание через Blob)
+    const confirmBtn = document.getElementById('confirmExportBtn');
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', function() {
+            const filename = document.getElementById('exportFilename').value.trim();
+            if (!filename) {
+                alert('Введите название файла');
+                return;
+            }
+            if (!window.currentExportStorageId) {
+                alert('Ошибка: не выбран стеллаж');
+                return;
+            }
+            
+            const encodedFilename = encodeURIComponent(filename);
+            const url = `/warehouse/storage/${window.currentExportStorageId}/export/?filename=${encodedFilename}`;
+            const downloadFilename = `${filename}.xlsx`;
+            
+            // Скачивание через Blob
+            fetch(url)
+                .then(response => response.blob())
+                .then(blob => {
+                    const link = document.createElement('a');
+                    const objectUrl = URL.createObjectURL(blob);
+                    link.href = objectUrl;
+                    link.download = downloadFilename;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(objectUrl);
+                })
+                .catch(error => {
+                    console.error('Download error:', error);
+                    window.location.href = url;
+                });
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('exportFilenameModal'));
+            if (modal) modal.hide();
+        });
+    }
+    
+    // Инициализируем
+    initExportButtons();
+    initImportButtons();
+    
+    // Следим за изменениями в дереве
+    document.body.addEventListener('htmx:afterSwap', function() {
+        initExportButtons();
+        initImportButtons();
+    });
+})();
+</script>
