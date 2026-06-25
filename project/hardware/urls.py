@@ -45,6 +45,7 @@ cabinet_urls = [
     path('cabinets/select/', views.cabinet_select_view, name='cabinet-select'),
     path('cabinets/create/', views.CabinetCreate.as_view(), name='cabinet-create'),  # noqa (E501)
     path('cabinets/<int:pk>/', views.CabinetDetail.as_view(), name='cabinet-detail'),  # noqa (E501)
+    path('cabinets/<int:pk>/copy/', views.CabinetCopy.as_view(), name='cabinet-copy'),  # noqa (E501)
     path('cabinets/<int:pk>/update/', views.CabinetUpdate.as_view(), name='cabinet-update'),  # noqa (E501)
     path('cabinets/<int:pk>/delete/', views.CabinetDelete.as_view(), name='cabinet-delete'),  # noqa (E501)
     path('cabinets/<int:pk>/inline/', views.CabinetInlineView.as_view(), name='cabinet-inline'),  # noqa (E501)
