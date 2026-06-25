@@ -10,6 +10,13 @@
             href="{% url 'hardware:hardware-detail' cabinet.hardware.pk %}">
             <small>{{ cabinet.hardware.name }}</small>
         </a>
+        {% if user.is_authenticated %}
+            <div class="mt-3">
+                <a class="btn btn-sm btn-secondary" href="{% url 'hardware:cabinet-copy' cabinet.pk %}">
+                    Копировать шкаф
+                </a>
+            </div>
+        {% endif %}
         <div class="mt-3">
             <p class="mb-1"><span class="text-muted">Наименование ПТК:</span> {{ cabinet.name_ptc|default:"" }}</p>
             <p class="mb-1"><span class="text-muted">Местоположение:</span> {{ cabinet.location|default:"" }}</p>

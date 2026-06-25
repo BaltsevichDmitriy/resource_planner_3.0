@@ -4,18 +4,20 @@ from django.core.exceptions import FieldError
 from django.db.models import Count, Prefetch, Sum, Value
 from django.db.models.functions import Coalesce
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import (CreateView, DeleteView, DetailView,
-                                  ListView, TemplateView, UpdateView)
+                                  FormView, ListView, TemplateView,
+                                  UpdateView)
 from django.urls import reverse_lazy
 
 from core.utils import is_htmx
 from hardware.filters import (CabinetFilter, ComponentFilter, ConnectionFilter,
                               HardwareFilter, PartFilter)
-from hardware.forms import (CabinetForm, ComponentForm,
+from hardware.forms import (CabinetCopyForm, CabinetForm, ComponentForm,
                             ManufacturerForm, PartForm)
 from hardware.models import (Cabinet, Component, Connection, Group,
                              Facility, Hardware, Manufacturer, Part)
+from hardware.services import copy_cabinet, copy_parts_to_cabinet
 from warehouse.models import ComponentStorage
 
 
@@ -212,6 +214,58 @@ class CabinetDelete(LoginRequiredMixin, DeleteView):
         self.object = self.get_object()
         self.object.delete()
         return HttpResponse()
+
+
+class CabinetCopy(LoginRequiredMixin, FormView):
+    form_class = CabinetCopyForm
+    login_url = reverse_lazy('login')
+    template_name = 'hardware/cabinet_copy.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.cabinet = get_object_or_404(
+            Cabinet.objects.select_related(
+                'hardware__connection__facility',
+                'manufacturer',
+            ),
+            pk=kwargs['pk'],
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['cabinet'] = self.cabinet
+        return kwargs
+
+    def get_initial(self):
+        initial = super().get_initial()
+        target_hardware = self.request.GET.get('target_hardware')
+        if target_hardware:
+            initial['target_hardware'] = target_hardware
+        return initial
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context['form']
+        context['cabinet'] = self.cabinet
+        context['part_choices'] = form.get_part_choices_context()
+        context['target_cabinet'] = form.get_target_cabinet()
+        return context
+
+    def form_valid(self, form):
+        target_cabinet = form.cleaned_data['target_cabinet']
+        parts = form.cleaned_data['parts']
+        if target_cabinet:
+            copy_parts_to_cabinet(parts, target_cabinet)
+            return redirect(target_cabinet)
+
+        selected_parts = parts if parts else None
+        copied_cabinet = copy_cabinet(
+            self.cabinet,
+            form.cleaned_data['target_hardware'],
+            form.cleaned_data['include_parts'],
+            selected_parts,
+        )
+        return redirect(copied_cabinet)
 
 
 class CabinetInlineView(DetailView):
